@@ -175,12 +175,12 @@ function normalise(d){
         o.bowl[l.period]={o:num(s.overs),r:num(s.conceded),w:num(s.wickets),pos:num(s.bowlingPosition),g}}
     }));
     players.push(o)}));
-  return{names,ab,innings,players,state:st.type.state,label:st.type.description||'',session:st.session||'',summary:clean(st.summary),src:st.presentLocalTime||'',at:Date.now()};
+  return{names,ab,innings,players,state:st.type.state,label:st.type.description||'',session:st.session||'',summary:clean(st.summary),src:st.presentLocalTime||'',at:Date.now(),balls:Object.values(c.commentaries||{}).filter(real).map(row)};
 }
 const real=i=>(i.over||{}).number>0&&!!((i.batsman||{}).athlete||{}).id&&!!((i.bowler||{}).athlete||{}).id; // the feed adds a blank placeholder ball during delays
-function row(i){const n=i.innings||{},x=i.dismissal||{},ty=(i.playType||{}).description||'';
+function row(i){const n=i.innings||{},x=i.dismissal||{},ty=(i.playType||{}).description||((/, .*?(no ball|wide|leg bye|bye)/.exec(i.shortText||'')||[])[1]||'');
   const v=+i.scoreValue||0,k=x.dismissal?'W':ty==='no ball'?'nb':ty==='wide'?'wd':ty==='leg bye'?v+'lb':ty==='bye'?v+'b':v?String(v):'.';
-  return[i.id,i.period,i.sequence,i.over.number,i.batsman.athlete.id,i.bowler.athlete.id,+i.batsman.totalRuns||0,+i.batsman.faced||0,+n.runs||0,+n.wickets||0,+n.day||1,+n.session||1,x.dismissal?1:0,x.type||'',k,((x.batsman||{}).athlete||{}).id||'',+i.bbbTimestamp||0]}
+  return[String(i.id),i.period,i.sequence,i.over.number,i.batsman.athlete.id,i.bowler.athlete.id,+i.batsman.totalRuns||0,+i.batsman.faced||0,+n.runs||0,+n.wickets||0,+n.day||1,+n.session||1,x.dismissal?1:0,x.type||'',k,((x.batsman||{}).athlete||{}).id||'',+i.bbbTimestamp||0]}
 /*END*/
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const NS='http://www.w3.org/2000/svg';
@@ -390,10 +390,31 @@ function overBalls(o,R,l){const b=R.filter(r=>r[3]===l[3]);b.slice(-7).forEach(r
 /* ---------- snapshot ---------- */
 const over_=i=>i.end&&!/target/.test(i.end);
 // Runs each side should finish with if the rest goes the way Boxing Day innings usually have, bigger total is ahead
-function edge(){
+function edge(L=M.innings.map(i=>({p:i.p,team:i.team,r:i.r,w:i.w,e:over_(i)}))){
   const A=Object.keys(M.names).find(k=>M.ab[k]==='AUS'),B=oth(A),v={[A]:0,[B]:0},n={[A]:0,[B]:0};
-  M.innings.forEach(i=>{const P=i.p<3?D.par.early:D.par.late;n[i.team]++;v[i.team]+=i.r+(over_(i)?0:P*D.par.share.slice(i.w).reduce((a,b)=>a+b,0))});
+  L.forEach(i=>{const P=i.p<3?D.par.early:D.par.late;n[i.team]++;v[i.team]+=i.r+(i.e?0:P*D.par.share.slice(i.w).reduce((a,b)=>a+b,0))});
   [A,B].forEach(k=>{if(n[k]<1)v[k]+=D.par.early;if(n[k]<2)v[k]+=D.par.late});return{A,B,m:v[A]-v[B]}}
+function swing(){
+  const s={},H=[];let w0=0;ROWS.forEach((r,x)=>{const i=M.innings.find(z=>z.p===r[1]);if(!i)return;const o=s[r[1]]=s[r[1]]||{p:r[1],team:i.team,r:0,w:0};o.r=Math.max(o.r,r[8]);if(r[9]>o.w){w0+=r[9]-o.w;o.w=r[9]}
+    const n=ROWS[x+1];if(!n||n[1]!==r[1]||n[3]!==r[3]){H.push({m:edge(Object.values(s).map(z=>({...z,e:z.p<r[1]||z.w>=10}))).m,w:w0,d:r[10],s:r[11]});w0=0}});
+  if(H.length)H[H.length-1].m=edge().m;return H}
+function swingLine(H,e){
+  const a=rd(Math.abs(e.m)),X=M.names[e.m>0?e.A:e.B],l=H[H.length-1];if(!l)return'';
+  let k=H.findIndex(h=>h.d===l.d&&h.s===l.s)-1,ref=l.s===2?'at lunch':l.s===3?'at tea':'at stumps';if(k<0){k=H.length-11;ref='ten overs ago'}
+  const now=a<3?'Nothing in it':`${X} by about ${a} runs`,q=H[k];if(!q)return now+'.';const b=rd(Math.abs(q.m)),Y=M.names[q.m>0?e.A:e.B];
+  if(b<3)return`${now}. It was level ${ref}.`;if(a>=3&&X===Y)return Math.abs(a-b)<4?`${now}, much the same as ${ref}.`:`${now}, ${a<b?'down':'up'} from ${b} ${ref}.`;return`${now}. ${Y} led by ${b} ${ref}.`}
+function swingChart(H,e,say){
+  const W=300,h=156,mid=78,mx=Math.max(60,...H.map(z=>Math.abs(z.m)))*1.14,n=H.length,x=k=>W*k/Math.max(n,20),y=m=>mid-(mid-4)*m/mx,s=svg(358,h,say),pts=[[0,mid],...H.map((z,k)=>[x(k+1),y(z.m)])],d=pts.map((q,k)=>(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''),E=pts[n];
+  s.add('rect',{x:0,y:y(25),width:W,height:y(-25)-y(25),fill:'#fff','fill-opacity':.13});
+  const df=s.add('defs',{});df.innerHTML=`<clipPath id="up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="dn"><rect x="0" y="${mid}" width="${W}" height="${mid}"/></clipPath>`;
+  const area=d+`L${E[0].toFixed(1)} ${mid}L0 ${mid}Z`;s.add('path',{d:area,fill:'var(--aus)','fill-opacity':.9,'clip-path':'url(#up)'});s.add('path',{d:area,fill:'#fff','fill-opacity':.85,'clip-path':'url(#dn)'});
+  s.add('line',{x1:0,x2:W,y1:mid,y2:mid,stroke:'#fff','stroke-width':1.5});
+  const days=H[n-1].d;let lastX=-99;H.forEach((z,k)=>{const q=H[k-1];if(!q||q.d===z.d&&q.s===z.s)return;const X=x(k),nd=q.d!==z.d;s.add('line',{x1:X,x2:X,y1:18,y2:h-18,stroke:'#fff','stroke-opacity':nd||days===1?.6:.25});if((nd||days===1)&&X-lastX>38&&X>128){s.add('text',{x:X,y:12,'text-anchor':'middle','font-size':13.5,class:'m'},nd?'Day '+z.d:z.s===2?'lunch':'tea');lastX=X}});
+  s.add('text',{x:0,y:12,'font-size':14.5,'font-weight':700,style:'fill:var(--aus)'},`${M.names[e.A]} ahead`);s.add('text',{x:0,y:h-2,'font-size':14.5,'font-weight':700},`${M.names[e.B]} ahead`);
+  H.forEach((z,k)=>{if(z.w)s.add('circle',{cx:x(k+1),cy:y(z.m),r:n>150?3.5:5.5,fill:'var(--ball)',stroke:'#fff','stroke-width':1.6})});
+  s.add('circle',{cx:E[0],cy:E[1],r:6.5,fill:e.m>0?'var(--aus)':'#fff',stroke:'#062a1a','stroke-width':3});
+  const a=rd(Math.abs(e.m)),ly=Math.min(h-24,Math.max(34,E[1])),lx=E[0]+13;s.add('text',{x:lx,y:ly+8,'font-size':30,class:'c',style:a<3?'':`fill:${e.m>0?'var(--aus)':'#fff'}`},a<3?'level':a);if(a>=3)s.add('text',{x:lx,y:ly+22,'font-size':12.5,class:'m'},M.ab[e.m>0?e.A:e.B]);
+  return s}
 function pair(b,w){const h=D.duel[b+'_'+w]||[0,0,0,0,[]],L=liveSeq(b,w);return{n:h[0]+L.b,r:h[1]+L.r,o:h[2]+L.w}}
 const times=o=>o===1?'once':o===2?'twice':wd(o)+' times',and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function points(){
@@ -422,10 +443,8 @@ function points(){
 function snap(){
   const i=cur(),e=edge(),a=Math.abs(e.m),X=M.names[e.m>0?e.A:e.B],post=M.state==='post';
   const say=post?M.summary:!i?'Waiting for the first ball':a<25?'It’s even at the moment':a<75?`${X} have a slight edge`:a<150?`${X} are on top`:`${X} are well on top`;$('edge').textContent=say;
-  if(post||!i)$('tug').replaceChildren();else{
-    const s=svg(358,68,say),w=Math.max(4,Math.min(1,a/200)*176),R=e.m>0;s.add('text',{x:0,y:13,'font-size':16,'font-weight':700},M.names[e.B]);s.add('text',{x:358,y:13,'text-anchor':'end','font-size':16,'font-weight':700,style:'fill:var(--aus)'},M.names[e.A]);
-    s.add('rect',{x:0,y:22,width:358,height:22,fill:'#062a1a'});s.add('rect',{x:R?179:179-w,y:22,width:w,height:22,fill:R?'var(--aus)':'var(--nz)',class:'grow',style:R?'':'transform-origin:right'});s.add('line',{x1:179,x2:179,y1:17,y2:49,stroke:'#fff','stroke-width':3});
-    [[0,'start','well on top'],[179,'middle','even'],[358,'end','well on top']].forEach(([x,n,q])=>s.add('text',{x,y:63,'text-anchor':n,'font-size':13.5,class:'m'},q));$('tug').replaceChildren(s)}
+  const H=swing();if(!i||H.length<2)$('tug').replaceChildren();else{const y=post?'':swingLine(H,e);$('tug').replaceChildren(...(y?[el('p','sub',y)]:[]),swingChart(H,e,say+'. '+y))}
+
   const [d,q]=i?dayS():[0,0],s=svg(358,40,d?`Day ${d} of 5, session ${q||1} of 3`:'Five days'),c=(358-4*9)/15;
   for(let k=0;k<15;k++){const D_=Math.floor(k/3)+1,S_=k%3+1,x=k*c+(D_-1)*9,past=D_<d||(D_===d&&S_<q)||post&&D_<=d,on=!post&&D_===d&&S_===(q||1);s.add('rect',{x:x+1,y:2,width:c-2,height:13,fill:on?'#fff':past?'var(--past)':'none',stroke:on?'#fff':'var(--past)','stroke-width':1.4});
     if(S_===2)s.add('text',{x:x+c/2,y:34,'text-anchor':'middle','font-size':14.5,'font-weight':D_===d?700:400,class:D_===d?'':'m'},'Day '+D_)}
@@ -434,7 +453,7 @@ function snap(){
   const box=points().map(([h,a,b])=>{const d=el('div','pt');d.append(el('h2','',h),el('p','',a));if(b)d.append(el('p','',b));return d});
   if(i&&!post){const R=ROWS.filter(r=>r[1]===i.p),l=R[R.length-1];if(l&&P(l[4])&&P(l[5])){const o=el('div','ov');o.append(el('span','',`${same(P(l[5]).n)} to ${same(P(l[4]).n)}`));overBalls(o,R,l);box[0].append(o)}}
   const go=el('a','go','See all the charts');go.href='#charts';
-  $('talk').replaceChildren(...box,go,el('p','note','Who’s on top is a rough guide. It assumes the rest of the match goes the way the last ten Boxing Day Tests usually did, and it ignores weather and time left.'));
+  $('talk').replaceChildren(...box,go,el('p','note','The line shows who’s on top after each over, in runs, and every red ball is a wicket. Inside the pale band it’s too close to call. It’s a rough guide that assumes the rest of the match goes the way the last ten Boxing Day Tests usually did, and it ignores weather and time left.'));
 }
 function route(first){const v=/charts/.test(location.hash)?'charts':'snap',was=document.body.dataset.v;document.body.dataset.v=v;[['t1','snap'],['t2','charts']].forEach(([k,x])=>v===x?$(k).setAttribute('aria-current','page'):$(k).removeAttribute('aria-current'));if(!first&&was!==v)scrollTo(0,0)}
 addEventListener('hashchange',()=>route());
@@ -461,21 +480,28 @@ setInterval(()=>{if(!document.hidden)stamp()},15000);
 function draw(){pitch();duel();batter();rope();days();close_();spec()}
 function all(){hero();snap();draw();gloss();strap();stamp()}
 /* ---------- feed ---------- */
-const get=async u=>{const r=await fetch(API+u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;return r.json()};
-let boot=true;
-async function balls(){
-  const m=new Map(ROWS.map(r=>[r[0],r]));const lim=boot?500:50;let p=Math.floor(Math.max(0,m.size-1)/lim)+1;
-  for(let k=0;k<8;k++){const c=(await get(`playbyplay?contentorigin=espn&event=${EV}&page=${p}&limit=${lim}`)).commentary;if(!c)break;c.items.filter(real).forEach(i=>{const r=row(i);m.set(r[0],r)});ROWS=[...m.values()].sort((a,b)=>a[1]-b[1]||a[2]-b[2]);if(p>=c.pageCount)break;p++}
-  boot=false;try{localStorage.setItem('bdt26',JSON.stringify(ROWS))}catch(e){}
+// t= gets round ESPN's old saved copies; everyone asking in the same 15 seconds shares one
+const get=async u=>{const r=await fetch(`${API+u}&t=${Math.floor(Date.now()/15000)}`,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;return r.json()};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+function merge(l){const m=new Map(ROWS.map(r=>[r[0],r]));l.forEach(r=>m.set(r[0],r));ROWS=[...m.values()].sort((a,b)=>a[1]-b[1]||a[2]-b[2]);try{localStorage.setItem('bdt26b',JSON.stringify(ROWS))}catch(e){}}
+const legal=r=>!/nb|wd/.test(r[14]);
+const missing=()=>M.innings.reduce((a,i)=>a+Math.max(0,Math.floor(i.o)*6+rd(i.o%1*10)-ROWS.filter(r=>r[1]===i.p&&legal(r)).length),0);
+let filled=0,fails=0;
+async function fill(){
+  let k=ROWS.length,c=0,key='';ROWS.some((r,x)=>{const n=r[1]+'_'+r[3];if(n!==key){if(key&&c<6&&ROWS[x-1][1]===r[1]){k=x-c;return true}key=n;c=0}if(legal(r))c++});
+  filled=Date.now();for(let p=Math.floor(Math.max(0,k-1)/500)+1,z=0;z<8;p++,z++){const c=(await get(`playbyplay?contentorigin=espn&event=${EV}&page=${p}&limit=500`)).commentary;if(!c)break;merge(c.items.filter(real).map(row));if(p>=c.pageCount)break}
 }
 let busy=false,tm;
 async function pull(){
   if(busy)return;busy=true;clearTimeout(tm);
-  const[a]=await Promise.allSettled([get(`summary?event=${EV}`).then(normalise),balls()]);
-  if(a.status==='fulfilled'){M=a.value;ok=true;all();requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add('still'),2500))}else{ok=false;stamp()}
-  busy=false;tm=setTimeout(()=>{if(!document.hidden)pull()},M.state==='in'?30000:300000);
+  try{let d;try{d=await get(`summary?event=${EV}`)}catch(e){await nap(2500);d=await get(`summary?event=${EV}`)}
+    M=normalise(d);merge(M.balls);ok=true;fails=0;all();
+    const g=missing(),w=Date.now()-filled;if(g>6&&w>20000||g>0&&w>180000){try{await fill();all()}catch(e){}}
+    setTimeout(()=>document.body.classList.add('still'),2500)
+  }catch(e){if(++fails>1)ok=false;stamp()}
+  busy=false;tm=setTimeout(()=>{if(!document.hidden)pull()},fails?8000:M.state==='in'?30000:300000);
 }
-try{const c=JSON.parse(localStorage.getItem('bdt26')||'[]');if(c.length>ROWS.length&&c[0].length===17)ROWS=c}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('bdt26b')||'[]');if(c.length>ROWS.length&&c[0].length===17)ROWS=c}catch(e){}
 $('ref').onclick=pull;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-M.at>25000)pull()});
 window.__test=(m,r)=>{M=m;if(r)ROWS=r;ok=true;sel={};prevW=null;all()};
 route(1);all();if(!/nolive/.test(location.hash))pull();
