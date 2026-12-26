@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boxing Day Test, live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181a);--ink:light-dark(#14181b,#f1f3f2);--soft:light-dark(#545d64,#a9b2b6);--line:light-dark(#dfe3e4,#30373a);--past:light-dark(#8d969c,#7f8a90);--now:light-dark(#c4122f,#ff5b66);--pick:light-dark(#f1f4f2,#1f2527);--board:#101413}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Arial Nova",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(25px,4.4vw,36px);line-height:1.1;font-weight:700;font-stretch:84%;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+
+.board{background:var(--board);color:#fff;padding:18px 0 26px}
+.top{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:#c3cbc8}
+.top b{color:#fff;font-size:16px}
+.top .upd{margin-left:auto;display:flex;align-items:center;gap:10px}
+.top button{background:none;border:1px solid #56605c;color:#fff;min-height:44px;padding:0 14px;cursor:pointer}
+.top button:hover{background:#262d2a}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;border-top:1px solid #39423e;padding:8px 0 4px;font-stretch:66%;font-weight:700;line-height:1;letter-spacing:.005em}
+.teams{margin-top:14px;border-bottom:1px solid #39423e}
+.team span:first-child{font-size:clamp(30px,8.6vw,78px)}
+.team span:last-child{font-size:clamp(40px,12.5vw,112px);white-space:nowrap}
+.team.off{color:#87918d}
+.team.off span:last-child{font-size:clamp(24px,5vw,44px)}
+.mid{display:grid;gap:10px 40px;padding-top:12px}
+.crease{display:flex;flex-wrap:wrap;gap:2px 26px;font-stretch:80%;font-size:19px}
+.crease b{font-weight:700}
+.crease i{font-style:normal;color:#aeb8b4;font-size:16px}
+#say{font-size:clamp(20px,3vw,27px);line-height:1.28;font-weight:600;font-stretch:92%;max-width:34em;text-wrap:pretty}
+#ctx{color:#c3cbc8;max-width:60ch;margin-top:6px}
+
+section{padding:38px 0 0}
+#facts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 44px}
+#facts li{border-top:1px solid var(--line);padding:11px 0;font-size:17px;max-width:68ch}
+.lead{color:var(--soft);max-width:66ch;margin-top:8px}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;margin:18px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:0}
+.seg button{background:none;border:1px solid var(--past);margin-right:-1px;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--soft);font-size:14px;margin:8px 0 10px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block}
+.k1{width:9px;height:9px;border-radius:50%;background:var(--past)}.k2{width:24px;height:9px;background:var(--now);border-radius:0 4px 4px 0}.k3{height:15px;border-left:2px dashed var(--ink)}
+
+.cols{display:grid;gap:0 44px}
+.axis,.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+.axis{height:20px;font-size:13px;color:var(--soft)}
+.axis div{grid-column:1/-1;position:relative;height:20px}
+.axis em{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+.axis em:first-child{transform:none}.axis em:last-child{transform:translateX(-100%)}
+.row{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0 7px;cursor:pointer;align-items:baseline}
+.row:hover,.row[aria-expanded=true]{background:var(--pick);box-shadow:-10px 0 0 var(--pick),10px 0 0 var(--pick)}
+.who{font-weight:700;font-size:17px;line-height:1.2}
+.who small{font-weight:400;font-size:14px;color:var(--soft);display:inline-block;margin-left:7px}
+.sc{font-weight:700;font-size:22px;line-height:1;font-stretch:80%;white-space:nowrap}
+.sc.no{font-weight:400;font-size:14px;color:var(--soft)}
+.plot{grid-column:1/-1;position:relative;height:58px;margin-top:2px}
+.plot .g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.plot .d{position:absolute;width:9px;height:9px;margin:0 0 -.5px -4.5px;border-radius:50%;background:var(--past);box-shadow:0 0 0 1.5px var(--bg)}
+.row:hover .d,.row[aria-expanded=true] .d{box-shadow:0 0 0 1.5px var(--pick)}
+.plot .d.hot{background:var(--ink)}
+.plot .t{position:absolute;left:0;bottom:0;height:10px;min-width:3px;background:var(--now);border-radius:0 4px 4px 0}
+.plot .a{position:absolute;top:2px;bottom:0;border-left:2px dashed var(--ink)}
+.plot .a span{position:absolute;left:5px;top:-4px;font-size:13px;color:var(--soft);white-space:nowrap}
+.plot .none{position:absolute;left:0;top:14px;font-size:14px;color:var(--soft)}
+
+.det{padding:16px 0 26px}
+.det h3{font-size:27px;line-height:1.1;font-stretch:84%}
+.det .role{color:var(--soft);font-size:15px;margin:2px 0 10px}
+.det p.t{font-size:17px;max-width:60ch}
+.det svg{display:block;width:100%;max-width:470px;margin:14px auto 4px}
+.cap{font-size:14px;color:var(--soft);max-width:60ch}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:400;color:var(--soft)}
+thead th{border-top:0;font-size:13px;line-height:1.25;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.n{font-weight:700}
+.det table{margin-top:14px}
+details{margin-top:14px;border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:11px 0;font-weight:600}
+details .lst{max-height:320px;overflow:auto}
+.bowl td:first-child{font-weight:700}.bowl small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+
+#first{margin-top:18px;position:relative}
+.f{display:grid;grid-template-columns:128px minmax(0,1fr) 46px;gap:10px;align-items:center;height:32px;font-size:15px}
+.f .b{height:16px;background:var(--past);border-radius:0 4px 4px 0;min-width:2px}
+.f.me .b{background:var(--now)}.f.me{font-weight:700}
+.f span:last-child{color:var(--soft);text-align:right;font-size:14px}
+.f .p{position:relative;height:32px;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.f .p u{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink)}
+.f .p b{font-weight:inherit;background:var(--bg);position:relative;padding:0 3px}
+
+dl{margin:18px 0 0;display:grid;gap:0 44px}
+dl div{border-top:1px solid var(--line);padding:11px 0}
+dt{font-weight:700}dd{margin:2px 0 0;max-width:62ch}
+footer{margin-top:44px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--soft);font-size:14px}
+footer p{max-width:80ch}footer p+p{margin-top:6px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:14px;line-height:1.3;display:none;max-width:230px}
+#tip b{font-size:17px;display:block}
+@media(min-width:760px){#facts,dl{grid-template-columns:repeat(2,minmax(0,1fr))}.f{grid-template-columns:190px minmax(0,1fr) 60px}}
+@media(min-width:980px){
+ .cols{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+ .axis,.row{grid-template-columns:172px minmax(0,1fr) 62px}
+ .axis div{grid-column:2}.plot{grid-column:2;grid-row:1;margin:0}.who{grid-column:1;grid-row:1;align-self:center}.who small{display:block;margin:2px 0 0}
+ .sc{grid-column:3;grid-row:1;text-align:right;align-self:center}
+ .det{position:sticky;top:0;padding-top:0}
+ .mid{grid-template-columns:auto minmax(0,1fr);align-items:start}.mid>div:last-child{order:-1}.mid{grid-template-columns:minmax(0,1fr) auto}
+ .crease{flex-direction:column;gap:4px;font-size:21px}
+}
+@media(prefers-reduced-motion:no-preference){.plot .t,.f.me .b{transition:width .6s}}
+</style>
+</head>
+<body>
+<header class="board"><div class="wrap">
+  <div class="top"><b>Boxing Day Test, MCG</b><span id="sess"></span><span class="upd"><span id="upd" role="status"></span><button id="ref" type="button">Refresh</button></span></div>
+  <div class="teams" id="teams"></div>
+  <div class="mid"><div class="crease" id="crease"></div><div><h1 id="say"></h1><p id="ctx"></p></div></div>
+</div></header>
+<main class="wrap">
+  <section><h2>Worth mentioning</h2><ul id="facts"></ul></section>
+  <section>
+    <h2>How each batter is going against their own history</h2>
+    <p class="lead">Every grey dot is one earlier Test innings, placed by how many runs it was worth. The red bar is this innings. Choose a name to see where the runs came from.</p>
+    <div class="bar"><div class="seg" id="inn" role="group" aria-label="Innings"></div><div class="seg" id="rng" role="group" aria-label="Which past innings to show"></div></div>
+    <div class="key"><span><i class="k1"></i>A past innings</span><span><i class="k2"></i>This innings</span><span><i class="k3"></i>Career average</span></div>
+    <div class="cols"><div id="chart"></div><div class="det" id="det" aria-live="off"></div></div>
+  </section>
+  <section><h2 id="bh"></h2><p class="lead">A bowler wants wickets first and few runs second. The usual figures are for the whole Test career.</p><div id="bowl"></div></section>
+  <section><h2>What a good first innings looks like here</h2><p class="lead" id="fl"></p><div id="first"></div></section>
+  <section><h2>Words you'll hear</h2><dl id="gl"></dl></section>
+  <footer><p>Scores come from ESPN's public cricket feed and refresh every 30 seconds while the page is open during play. It's an unofficial feed, so it can lag the TV or drop out.</p><p>Career figures are from before this match. Past innings cover every Test either side has played since November 2025, and the ten Boxing Day Tests from 2016 to 2025.</p></footer>
+</main>
+<div id="tip"></div>
+<script>
+{
+const BASE={"career":{"267192":{"n":"Steven Smith","t":"AUS","hand":"Rhb","bowlstyle":"Legbreak googly","role":"Top-order batter","matches":"129","runs":"11178","conceded":"-","battingAverage":"55.06","highScore":"239","battingStrikeRate":"53.85","wickets":"19","bowlingAverage":"53.05","bowlingStrikeRate":"77.3","bestBowlingFigures":"3/18","economyRate":"4.11"},"288284":{"n":"Josh Hazlewood","t":"AUS","hand":"Lhb","bowlstyle":"Right-arm fast-medium","role":"Bowler","matches":"81","runs":"586","conceded":"-","battingAverage":"11.26","highScore":"39","battingStrikeRate":"43.96","wickets":"313","bowlingAverage":"24.1","bowlingStrikeRate":"51.8","bestBowlingFigures":"6/49","economyRate":"2.79"},"326434":{"n":"Alex Carey","t":"AUS","hand":"Lhb","bowlstyle":"","role":"Wicketkeeper batter","matches":"55","runs":"2626","conceded":"-","battingAverage":"34.55","highScore":"156","battingStrikeRate":"61.14","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"379140":{"n":"Devon Conway","t":"NZ","hand":"Lhb","bowlstyle":"Right-arm medium","role":"Wicketkeeper batter","matches":"40","runs":"3127","conceded":"-","battingAverage":"43.43","highScore":"227","battingStrikeRate":"52.97","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"381743":{"n":"Daryl Mitchell","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm medium","role":"Batting allrounder","matches":"43","runs":"2637","conceded":"-","battingAverage":"43.22","highScore":"190","battingStrikeRate":"51.41","wickets":"4","bowlingAverage":"112.25","bowlingStrikeRate":"215","bestBowlingFigures":"1/7","economyRate":"3.13"},"388802":{"n":"Tom Latham","t":"NZ","hand":"Lhb","bowlstyle":"Right-arm medium","role":"Wicketkeeper batter","matches":"99","runs":"6617","conceded":"-","battingAverage":"38.47","highScore":"264*","battingStrikeRate":"48.12","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"440516":{"n":"Tom Blundell","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm offbreak","role":"Wicketkeeper batter","matches":"52","runs":"2722","conceded":"-","battingAverage":"34.45","highScore":"186","battingStrikeRate":"52.53","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"4.33"},"446548":{"n":"Scott Boland","t":"AUS","hand":"Rhb","bowlstyle":"Right-arm fast-medium","role":"Bowler","matches":"22","runs":"175","conceded":"-","battingAverage":"9.72","highScore":"40","battingStrikeRate":"28.13","wickets":"94","bowlingAverage":"19.01","bowlingStrikeRate":"40.4","bestBowlingFigures":"6/7","economyRate":"2.81"},"489889":{"n":"Pat Cummins","t":"AUS","hand":"Rhb","bowlstyle":"Right-arm fast","role":"Bowler","matches":"78","runs":"1748","conceded":"-","battingAverage":"16.97","highScore":"64*","battingStrikeRate":"45.69","wickets":"330","bowlingAverage":"22.7","bowlingStrikeRate":"46.8","bestBowlingFigures":"6/23","economyRate":"2.9"},"506612":{"n":"Matt Henry","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm fast-medium","role":"Bowler","matches":"38","runs":"696","conceded":"-","battingAverage":"15.46","highScore":"72","battingStrikeRate":"74.83","wickets":"156","bowlingAverage":"26.99","bowlingStrikeRate":"52.2","bestBowlingFigures":"7/23","economyRate":"3.09"},"530011":{"n":"Travis Head","t":"AUS","hand":"Lhb","bowlstyle":"Right-arm offbreak","role":"Middle-order batter","matches":"72","runs":"5096","conceded":"-","battingAverage":"43.18","highScore":"175","battingStrikeRate":"69.34","wickets":"16","bowlingAverage":"43.56","bowlingStrikeRate":"70.4","bestBowlingFigures":"4/10","economyRate":"3.71"},"539511":{"n":"Henry Nicholls","t":"NZ","hand":"Lhb","bowlstyle":"Right-arm offbreak","role":"Top-order batter","matches":"64","runs":"3762","conceded":"-","battingAverage":"41.34","highScore":"200*","battingStrikeRate":"51.13","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"622772":{"n":"Michael Rae","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm medium-fast","role":"Bowler","matches":"3","runs":"13","conceded":"-","battingAverage":"13","highScore":"13","battingStrikeRate":"76.47","wickets":"14","bowlingAverage":"24.42","bowlingStrikeRate":"46.7","bestBowlingFigures":"4/64","economyRate":"3.13"},"625960":{"n":"Kyle Jamieson","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm fast-medium","role":"Bowler","matches":"24","runs":"563","conceded":"-","battingAverage":"20.1","highScore":"51*","battingStrikeRate":"60.79","wickets":"98","bowlingAverage":"21.87","bowlingStrikeRate":"47.2","bestBowlingFigures":"6/48","economyRate":"2.77"},"662235":{"n":"Josh Inglis","t":"AUS","hand":"Rhb","bowlstyle":"","role":"Wicketkeeper batter","matches":"8","runs":"437","conceded":"-","battingAverage":"33.61","highScore":"102","battingStrikeRate":"66.21","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"781285":{"n":"Jake Weatherald","t":"AUS","hand":"Lhb","bowlstyle":"Legbreak","role":"Opening batter","matches":"6","runs":"224","conceded":"-","battingAverage":"20.36","highScore":"72","battingStrikeRate":"68.29","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"},"823509":{"n":"Glenn Phillips","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm offbreak","role":"Allrounder","matches":"23","runs":"1318","conceded":"-","battingAverage":"41.18","highScore":"118","battingStrikeRate":"64.86","wickets":"36","bowlingAverage":"38.05","bowlingStrikeRate":"65.1","bestBowlingFigures":"5/45","economyRate":"3.5"},"959767":{"n":"Rachin Ravindra","t":"NZ","hand":"Lhb","bowlstyle":"Slow left-arm orthodox","role":"Batting allrounder","matches":"28","runs":"2127","conceded":"-","battingAverage":"46.23","highScore":"240","battingStrikeRate":"62.15","wickets":"19","bowlingAverage":"38.1","bowlingStrikeRate":"81.2","bestBowlingFigures":"3/28","economyRate":"2.81"},"959771":{"n":"Nathan Smith","t":"NZ","hand":"Rhb","bowlstyle":"Right-arm medium-fast","role":"Bowling allrounder","matches":"12","runs":"373","conceded":"-","battingAverage":"21.94","highScore":"47","battingStrikeRate":"53.28","wickets":"46","bowlingAverage":"27.45","bowlingStrikeRate":"47.3","bestBowlingFigures":"6/40","economyRate":"3.48"},"1076713":{"n":"Cameron Green","t":"AUS","hand":"Rhb","bowlstyle":"Right-arm fast-medium","role":"Batting allrounder","matches":"42","runs":"2183","conceded":"-","battingAverage":"35.2","highScore":"174*","battingStrikeRate":"50.12","wickets":"41","bowlingAverage":"41.31","bowlingStrikeRate":"69.4","bestBowlingFigures":"5/27","economyRate":"3.56"},"1193685":{"n":"Todd Murphy","t":"AUS","hand":"Lhb","bowlstyle":"Right-arm offbreak","role":"Bowler","matches":"7","runs":"122","conceded":"-","battingAverage":"13.55","highScore":"41","battingStrikeRate":"59.51","wickets":"22","bowlingAverage":"28.13","bowlingStrikeRate":"52.5","bestBowlingFigures":"7/124","economyRate":"3.21"},"1202236":{"n":"Jack Clayton","t":"AUS","hand":"Lhb","bowlstyle":"Left-arm wrist-spin","role":"Batter","matches":"2","runs":"223","conceded":"-","battingAverage":"55.75","highScore":"144","battingStrikeRate":"41.91","wickets":"0","bowlingAverage":"-","bowlingStrikeRate":"0","bestBowlingFigures":"-","economyRate":"0"}},"hist":{"267192":[["2016-12-25","Pakistan","Melbourne",1,null,["3",9,0],1,0],["2016-12-25","Pakistan","Melbourne",2,[165,246,0],null,1,0],["2017-12-25","England","Melbourne",1,[76,156,1],null,1,0],["2017-12-25","England","Melbourne",2,null,["1",11,0],1,0],["2017-12-25","England","Melbourne",3,[102,275,0],null,1,0],["2019-12-25","New Zealand","Melbourne",1,[85,242,1],null,1,0],["2019-12-25","New Zealand","Melbourne",3,[7,11,1],null,1,0],["2020-12-25","India","Melbourne",1,[0,8,1],null,1,0],["2020-12-25","India","Melbourne",3,[8,30,1],null,1,0],["2021-12-25","England","Melbourne",2,[16,31,1],null,1,0],["2022-12-26","South Africa","Melbourne",2,[85,161,1],null,1,0],["2022-12-26","South Africa","Melbourne",3,null,["2.5",9,1],1,0],["2023-12-25","Pakistan","Melbourne",1,[26,75,1],null,1,0],["2023-12-25","Pakistan","Melbourne",3,[50,176,1],null,1,0],["2024-12-25","India","Melbourne",1,[140,197,1],null,1,0],["2024-12-25","India","Melbourne",3,[13,41,1],null,1,0],["2025-11-21","England","Perth",2,[17,49,1],null,0,1],["2025-11-21","England","Perth",4,[2,4,0],null,0,1],["2025-12-04","England","Brisbane",2,[61,85,1],null,0,1],["2025-12-04","England","Brisbane",4,[23,9,0],null,0,1],["2025-12-25","England","Melbourne",1,[9,31,1],null,1,1],["2025-12-25","England","Melbourne",3,[24,39,0],null,1,1],["2026-01-03","England","Sydney",2,[138,220,1],null,0,1],["2026-01-03","England","Sydney",4,[12,12,1],null,0,1],["2026-08-13","Bangladesh","Darwin",1,[71,109,1],null,0,1],["2026-08-13","Bangladesh","Darwin",3,[44,88,1],null,0,1],["2026-08-22","Bangladesh","Mackay",2,[42,74,1],null,0,1],["2026-10-09","South Africa","Durban",1,[25,53,1],null,0,1],["2026-10-09","South Africa","Durban",3,[27,41,1],null,0,1],["2026-10-18","South Africa","Gqeberha",2,[28,88,1],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[3,20,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[28,40,1],null,0,1],["2026-12-09","New Zealand","Perth",3,[44,72,1],null,0,1],["2026-12-17","New Zealand","Adelaide",2,[42,97,1],null,0,1],["2026-12-17","New Zealand","Adelaide",4,[61,109,1],null,0,1]],"288284":[["2016-12-25","Pakistan","Melbourne",1,null,["32.3",50,3],1,0],["2016-12-25","Pakistan","Melbourne",3,null,["13",39,2],1,0],["2017-12-25","England","Melbourne",1,[1,12,0],null,1,0],["2017-12-25","England","Melbourne",2,null,["30",95,3],1,0],["2018-12-25","India","Melbourne",1,null,["31.4",86,1],1,0],["2018-12-25","India","Melbourne",2,[0,3,1],null,1,0],["2018-12-25","India","Melbourne",3,null,["10.3",22,2],1,0],["2018-12-25","India","Melbourne",4,[0,4,0],null,1,0],["2020-12-25","India","Melbourne",1,[4,1,0],null,1,0],["2020-12-25","India","Melbourne",2,null,["23",47,1],1,0],["2020-12-25","India","Melbourne",3,[10,21,1],null,1,0],["2020-12-25","India","Melbourne",4,null,["3",14,0],1,0],["2023-12-25","Pakistan","Melbourne",1,[5,7,0],null,1,0],["2023-12-25","Pakistan","Melbourne",2,null,["16",43,1],1,0],["2023-12-25","Pakistan","Melbourne",3,[1,7,0],null,1,0],["2023-12-25","Pakistan","Melbourne",4,null,["15",34,1],1,0],["2026-08-13","Bangladesh","Darwin",1,[4,7,0],null,0,1],["2026-08-13","Bangladesh","Darwin",2,null,["28",89,6],0,1],["2026-08-13","Bangladesh","Darwin",3,[0,4,0],null,0,1],["2026-08-13","Bangladesh","Darwin",4,null,["3",5,1],0,1],["2026-08-22","Bangladesh","Mackay",1,null,["11",18,1],0,1],["2026-08-22","Bangladesh","Mackay",2,[6,18,1],null,0,1],["2026-08-22","Bangladesh","Mackay",3,null,["7",16,0],0,1],["2026-10-09","South Africa","Durban",1,[5,11,0],null,0,1],["2026-10-09","South Africa","Durban",2,null,["16",54,2],0,1],["2026-10-09","South Africa","Durban",4,null,["16.5",49,6],0,1],["2026-10-18","South Africa","Gqeberha",1,null,["14",43,0],0,1],["2026-10-18","South Africa","Gqeberha",2,[2,3,0],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[0,2,1],null,0,1],["2026-10-27","South Africa","Cape Town",1,null,["15",59,1],0,1],["2026-10-27","South Africa","Cape Town",2,[4,3,0],null,0,1],["2026-10-27","South Africa","Cape Town",3,null,["21",68,1],0,1],["2026-10-27","South Africa","Cape Town",4,[0,4,1],null,0,1]],"326434":[["2021-12-25","England","Melbourne",2,[19,43,1],null,1,0],["2022-12-26","South Africa","Melbourne",2,[111,149,1],null,1,0],["2023-12-25","Pakistan","Melbourne",1,[4,10,1],null,1,0],["2023-12-25","Pakistan","Melbourne",3,[53,101,1],null,1,0],["2024-12-25","India","Melbourne",1,[31,41,1],null,1,0],["2024-12-25","India","Melbourne",3,[2,7,1],null,1,0],["2025-11-21","England","Perth",2,[26,26,1],null,0,1],["2025-12-04","England","Brisbane",2,[63,69,1],null,0,1],["2025-12-16","England","Adelaide",1,[106,143,1],null,0,1],["2025-12-16","England","Adelaide",3,[72,128,1],null,0,1],["2025-12-25","England","Melbourne",1,[20,35,1],null,1,1],["2025-12-25","England","Melbourne",3,[4,6,1],null,1,1],["2026-01-03","England","Sydney",2,[16,13,1],null,0,1],["2026-01-03","England","Sydney",4,[16,27,0],null,0,1],["2026-08-13","Bangladesh","Darwin",1,[19,43,1],null,0,1],["2026-08-13","Bangladesh","Darwin",3,[30,72,1],null,0,1],["2026-08-22","Bangladesh","Mackay",2,[5,8,1],null,0,1],["2026-10-09","South Africa","Durban",1,[14,44,1],null,0,1],["2026-10-09","South Africa","Durban",3,[24,39,1],null,0,1],["2026-10-18","South Africa","Gqeberha",2,[0,2,1],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[37,69,0],null,0,1],["2026-10-27","South Africa","Cape Town",2,[80,168,1],null,0,1],["2026-10-27","South Africa","Cape Town",4,[2,9,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[9,22,1],null,0,1],["2026-12-09","New Zealand","Perth",3,[60,202,0],null,0,1],["2026-12-17","New Zealand","Adelaide",2,[0,10,1],null,0,1],["2026-12-17","New Zealand","Adelaide",4,[13,26,1],null,0,1]],"379140":[["2025-12-01","West Indies","Christchurch",1,[0,2,1],null,0,1],["2025-12-01","West Indies","Christchurch",3,[37,78,1],null,0,1],["2025-12-09","West Indies","Wellington",2,[60,108,1],null,0,1],["2025-12-09","West Indies","Wellington",4,[28,22,0],null,0,1],["2025-12-17","West Indies","Mount Maunganui",1,[227,367,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",3,[100,139,1],null,0,1],["2026-05-27","Ireland","Belfast",1,[4,13,1],null,0,1],["2026-06-04","England","London",2,[1,5,1],null,0,1],["2026-06-04","England","London",4,[41,91,1],null,0,1],["2026-06-17","England","London",1,[9,15,1],null,0,1],["2026-06-17","England","London",3,[11,26,1],null,0,1],["2026-06-25","England","Nottingham",1,[157,224,1],null,0,1],["2026-06-25","England","Nottingham",3,[5,16,1],null,0,1],["2026-11-18","India","Wellington",1,[4,13,1],null,0,1],["2026-11-18","India","Wellington",3,[65,165,1],null,0,1],["2026-11-26","India","Christchurch",1,[31,79,1],null,0,1],["2026-11-26","India","Christchurch",3,[51,97,1],null,0,1],["2026-12-09","Australia","Perth",2,[68,156,1],null,0,1],["2026-12-17","Australia","Adelaide",1,[61,128,1],null,0,1],["2026-12-17","Australia","Adelaide",3,[86,174,1],null,0,1]],"381743":[["2025-12-09","West Indies","Wellington",2,[25,52,1],null,0,1],["2025-12-09","West Indies","Wellington",3,null,["5",4,0],0,1],["2025-12-17","West Indies","Mount Maunganui",1,[11,30,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",2,null,["3",9,1],0,1],["2026-05-27","Ireland","Belfast",1,[1,2,1],null,0,1],["2026-05-27","Ireland","Belfast",2,null,["3",12,0],0,1],["2026-05-27","Ireland","Belfast",3,null,["2",0,0],0,1],["2026-06-04","England","London",2,[12,23,1],null,0,1],["2026-06-04","England","London",4,[0,3,1],null,0,1],["2026-06-17","England","London",1,[44,74,1],null,0,1],["2026-06-17","England","London",3,[68,108,1],null,0,1],["2026-06-25","England","Nottingham",1,[11,33,1],null,0,1],["2026-06-25","England","Nottingham",3,[100,241,0],null,0,1],["2026-11-18","India","Wellington",1,[1,8,1],null,0,1],["2026-11-18","India","Wellington",2,null,["6",39,0],0,1],["2026-11-18","India","Wellington",3,[49,186,0],null,0,1],["2026-11-26","India","Christchurch",1,[31,74,1],null,0,1],["2026-11-26","India","Christchurch",3,[76,111,0],null,0,1],["2026-12-09","Australia","Perth",2,[24,62,1],null,0,1],["2026-12-09","Australia","Perth",3,null,["3.1",0,0],0,1],["2026-12-17","Australia","Adelaide",1,[24,95,1],null,0,1],["2026-12-17","Australia","Adelaide",3,[21,51,1],null,0,1]],"388802":[["2019-12-25","Australia","Melbourne",2,[50,144,1],null,1,0],["2019-12-25","Australia","Melbourne",4,[8,21,1],null,1,0],["2025-12-01","West Indies","Christchurch",1,[24,85,1],null,0,1],["2025-12-01","West Indies","Christchurch",3,[145,250,1],null,0,1],["2025-12-09","West Indies","Wellington",2,[11,42,1],null,0,1],["2025-12-09","West Indies","Wellington",4,[9,28,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",1,[137,246,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",3,[101,130,1],null,0,1],["2026-05-27","Ireland","Belfast",1,[0,2,1],null,0,1],["2026-06-04","England","London",2,[3,21,1],null,0,1],["2026-06-04","England","London",4,[0,3,1],null,0,1],["2026-06-17","England","London",1,[27,75,1],null,0,1],["2026-06-17","England","London",3,[4,5,1],null,0,1],["2026-06-25","England","Nottingham",1,[151,214,1],null,0,1],["2026-06-25","England","Nottingham",3,[4,6,1],null,0,1],["2026-11-18","India","Wellington",1,[0,2,1],null,0,1],["2026-11-18","India","Wellington",3,[0,2,1],null,0,1],["2026-11-26","India","Christchurch",1,[59,128,1],null,0,1],["2026-11-26","India","Christchurch",3,[8,15,1],null,0,1],["2026-12-09","Australia","Perth",2,[2,3,1],null,0,1],["2026-12-17","Australia","Adelaide",1,[82,183,1],null,0,1],["2026-12-17","Australia","Adelaide",3,[16,27,1],null,0,1]],"440516":[["2019-12-25","Australia","Melbourne",1,null,["3",13,0],1,0],["2019-12-25","Australia","Melbourne",2,[15,19,1],null,1,0],["2019-12-25","Australia","Melbourne",4,[121,210,1],null,1,0],["2025-12-01","West Indies","Christchurch",1,[29,39,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",1,[4,14,1],null,0,1],["2026-05-27","Ireland","Belfast",1,[186,292,1],null,0,1],["2026-06-04","England","London",2,[4,21,1],null,0,1],["2026-06-04","England","London",4,[4,12,1],null,0,1],["2026-06-17","England","London",1,[51,84,1],null,0,1],["2026-06-17","England","London",3,[16,40,1],null,0,1],["2026-06-25","England","Nottingham",1,[30,67,1],null,0,1],["2026-06-25","England","Nottingham",3,[18,24,1],null,0,1],["2026-11-18","India","Wellington",1,[5,22,1],null,0,1],["2026-11-18","India","Wellington",3,[15,54,1],null,0,1],["2026-11-26","India","Christchurch",1,[89,211,1],null,0,1],["2026-11-26","India","Christchurch",3,[14,6,1],null,0,1],["2026-12-09","Australia","Perth",2,[100,193,1],null,0,1],["2026-12-17","Australia","Adelaide",1,[6,45,1],null,0,1],["2026-12-17","Australia","Adelaide",3,[11,38,1],null,0,1]],"446548":[["2021-12-25","England","Melbourne",1,null,["13",48,1],1,0],["2021-12-25","England","Melbourne",2,[6,11,1],null,1,0],["2021-12-25","England","Melbourne",3,null,["4",7,6],1,0],["2022-12-26","South Africa","Melbourne",1,null,["14",34,1],1,0],["2022-12-26","South Africa","Melbourne",3,null,["15",49,2],1,0],["2024-12-25","India","Melbourne",1,[6,36,0],null,1,0],["2024-12-25","India","Melbourne",2,null,["27",57,3],1,0],["2024-12-25","India","Melbourne",3,[15,74,0],null,1,0],["2024-12-25","India","Melbourne",4,null,["16",39,3],1,0],["2025-11-21","England","Perth",1,null,["10",62,0],0,1],["2025-11-21","England","Perth",2,[0,2,1],null,0,1],["2025-11-21","England","Perth",3,null,["11.4",33,4],0,1],["2025-12-04","England","Brisbane",1,null,["19",87,1],0,1],["2025-12-04","England","Brisbane",2,[21,72,0],null,0,1],["2025-12-04","England","Brisbane",3,null,["17",47,2],0,1],["2025-12-16","England","Adelaide",1,[14,21,0],null,0,1],["2025-12-16","England","Adelaide",2,null,["15.2",45,3],0,1],["2025-12-16","England","Adelaide",3,[1,6,1],null,0,1],["2025-12-16","England","Adelaide",4,null,["17.5",35,1],0,1],["2025-12-25","England","Melbourne",1,[0,1,1],null,1,1],["2025-12-25","England","Melbourne",2,null,["9",30,3],1,1],["2025-12-25","England","Melbourne",3,[6,17,1],null,1,1],["2025-12-25","England","Melbourne",4,null,["9",29,2],1,1],["2026-01-03","England","Sydney",1,null,["26",85,2],0,1],["2026-01-03","England","Sydney",2,[0,1,1],null,0,1],["2026-01-03","England","Sydney",3,null,["25",46,2],0,1],["2026-10-18","South Africa","Gqeberha",1,null,["29",81,5],0,1],["2026-10-18","South Africa","Gqeberha",2,[2,14,1],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[40,166,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[0,5,0],null,0,1],["2026-12-09","New Zealand","Perth",2,null,["29.2",81,2],0,1],["2026-12-17","New Zealand","Adelaide",1,null,["24",47,2],0,1],["2026-12-17","New Zealand","Adelaide",2,[8,43,0],null,0,1],["2026-12-17","New Zealand","Adelaide",3,null,["20",54,3],0,1],["2026-12-17","New Zealand","Adelaide",4,[0,1,1],null,0,1]],"489889":[["2017-12-25","England","Melbourne",1,[4,18,1],null,1,0],["2017-12-25","England","Melbourne",2,null,["29.1",117,4],1,0],["2018-12-25","India","Melbourne",1,null,["34",72,3],1,0],["2018-12-25","India","Melbourne",2,[17,48,1],null,1,0],["2018-12-25","India","Melbourne",3,null,["11",27,6],1,0],["2018-12-25","India","Melbourne",4,[63,114,1],null,1,0],["2019-12-25","New Zealand","Melbourne",1,[0,5,1],null,1,0],["2019-12-25","New Zealand","Melbourne",2,null,["17",28,5],1,0],["2019-12-25","New Zealand","Melbourne",4,null,["18",47,0],1,0],["2020-12-25","India","Melbourne",1,[9,33,1],null,1,0],["2020-12-25","India","Melbourne",2,null,["27",80,2],1,0],["2020-12-25","India","Melbourne",3,[22,103,1],null,1,0],["2020-12-25","India","Melbourne",4,null,["5",22,1],1,0],["2021-12-25","England","Melbourne",1,null,["15",36,3],1,0],["2021-12-25","England","Melbourne",2,[21,32,1],null,1,0],["2021-12-25","England","Melbourne",3,null,["10",19,0],1,0],["2022-12-26","South Africa","Melbourne",1,null,["14",30,0],1,0],["2022-12-26","South Africa","Melbourne",2,[4,3,1],null,1,0],["2022-12-26","South Africa","Melbourne",3,null,["16",20,1],1,0],["2023-12-25","Pakistan","Melbourne",1,[13,30,1],null,1,0],["2023-12-25","Pakistan","Melbourne",2,null,["20",48,5],1,0],["2023-12-25","Pakistan","Melbourne",3,[16,30,1],null,1,0],["2023-12-25","Pakistan","Melbourne",4,null,["18",49,5],1,0],["2024-12-25","India","Melbourne",1,[49,63,1],null,1,0],["2024-12-25","India","Melbourne",2,null,["29",89,3],1,0],["2024-12-25","India","Melbourne",3,[41,90,1],null,1,0],["2024-12-25","India","Melbourne",4,null,["18",28,3],1,0],["2025-12-16","England","Adelaide",1,[13,19,1],null,0,1],["2025-12-16","England","Adelaide",2,null,["17",69,3],0,1],["2025-12-16","England","Adelaide",3,[6,18,1],null,0,1],["2025-12-16","England","Adelaide",4,null,["17",48,3],0,1],["2026-08-13","Bangladesh","Darwin",1,[9,19,1],null,0,1],["2026-08-13","Bangladesh","Darwin",2,null,["27",75,1],0,1],["2026-08-13","Bangladesh","Darwin",3,[8,32,1],null,0,1],["2026-08-22","Bangladesh","Mackay",1,null,["10",25,3],0,1],["2026-08-22","Bangladesh","Mackay",2,[0,2,1],null,0,1],["2026-08-22","Bangladesh","Mackay",3,null,["10",10,3],0,1],["2026-10-09","South Africa","Durban",1,[43,98,1],null,0,1],["2026-10-09","South Africa","Durban",2,null,["15",54,3],0,1],["2026-10-09","South Africa","Durban",3,[32,12,0],null,0,1],["2026-10-09","South Africa","Durban",4,null,["14",34,1],0,1],["2026-10-18","South Africa","Gqeberha",1,null,["26",96,0],0,1],["2026-10-18","South Africa","Gqeberha",2,[7,16,1],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[4,8,1],null,0,1],["2026-10-27","South Africa","Cape Town",1,null,["18",73,0],0,1],["2026-10-27","South Africa","Cape Town",2,[0,6,1],null,0,1],["2026-10-27","South Africa","Cape Town",3,null,["24.4",71,2],0,1],["2026-10-27","South Africa","Cape Town",4,[11,90,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[51,79,1],null,0,1],["2026-12-09","New Zealand","Perth",2,null,["32",109,2],0,1],["2026-12-09","New Zealand","Perth",3,[16,151,0],null,0,1]],"506612":[["2025-12-01","West Indies","Christchurch",1,[8,5,1],null,0,1],["2025-12-01","West Indies","Christchurch",2,null,["22",43,3],0,1],["2025-12-01","West Indies","Christchurch",3,[8,6,1],null,0,1],["2025-12-01","West Indies","Christchurch",4,null,["11",29,1],0,1],["2026-06-04","England","London",1,null,["4",8,0],0,1],["2026-06-04","England","London",2,[0,5,1],null,0,1],["2026-06-04","England","London",3,null,["11",43,1],0,1],["2026-06-04","England","London",4,[0,10,1],null,0,1],["2026-06-17","England","London",1,[5,19,1],null,0,1],["2026-06-17","England","London",2,null,["24",80,5],0,1],["2026-06-17","England","London",3,[1,6,1],null,0,1],["2026-06-17","England","London",4,null,["18.1",29,6],0,1],["2026-11-18","India","Wellington",1,[1,9,1],null,0,1],["2026-11-18","India","Wellington",2,null,["33",94,1],0,1],["2026-11-26","India","Christchurch",1,[19,25,1],null,0,1],["2026-11-26","India","Christchurch",2,null,["23",58,2],0,1],["2026-11-26","India","Christchurch",4,null,["17",42,0],0,1],["2026-12-09","Australia","Perth",1,null,["12",58,1],0,1],["2026-12-09","Australia","Perth",2,[0,1,0],null,0,1]],"530011":[["2018-12-25","India","Melbourne",2,[20,48,1],null,1,0],["2018-12-25","India","Melbourne",4,[34,92,1],null,1,0],["2019-12-25","New Zealand","Melbourne",1,[114,234,1],null,1,0],["2019-12-25","New Zealand","Melbourne",3,[28,64,1],null,1,0],["2020-12-25","India","Melbourne",1,[38,92,1],null,1,0],["2020-12-25","India","Melbourne",3,[17,46,1],null,1,0],["2021-12-25","England","Melbourne",2,[27,48,1],null,1,0],["2022-12-26","South Africa","Melbourne",2,[51,55,1],null,1,0],["2023-12-25","Pakistan","Melbourne",1,[17,32,1],null,1,0],["2023-12-25","Pakistan","Melbourne",3,[0,1,1],null,1,0],["2024-12-25","India","Melbourne",1,[0,7,1],null,1,0],["2024-12-25","India","Melbourne",2,null,["3",11,0],1,0],["2024-12-25","India","Melbourne",3,[1,2,1],null,1,0],["2024-12-25","India","Melbourne",4,null,["5",14,1],1,0],["2025-11-21","England","Perth",2,[21,35,1],null,0,1],["2025-11-21","England","Perth",4,[123,83,1],null,0,1],["2025-12-04","England","Brisbane",2,[33,43,1],null,0,1],["2025-12-04","England","Brisbane",3,null,["1",1,0],0,1],["2025-12-04","England","Brisbane",4,[22,22,1],null,0,1],["2025-12-16","England","Adelaide",1,[10,28,1],null,0,1],["2025-12-16","England","Adelaide",3,[170,219,1],null,0,1],["2025-12-16","England","Adelaide",4,null,["15",61,0],0,1],["2025-12-25","England","Melbourne",1,[12,22,1],null,1,1],["2025-12-25","England","Melbourne",3,[46,67,1],null,1,1],["2026-01-03","England","Sydney",1,null,["4",20,0],0,1],["2026-01-03","England","Sydney",2,[163,166,1],null,0,1],["2026-01-03","England","Sydney",3,null,["4",25,0],0,1],["2026-01-03","England","Sydney",4,[29,35,1],null,0,1],["2026-08-13","Bangladesh","Darwin",1,[22,39,1],null,0,1],["2026-08-13","Bangladesh","Darwin",2,null,["2",3,0],0,1],["2026-08-13","Bangladesh","Darwin",3,[17,35,1],null,0,1],["2026-08-22","Bangladesh","Mackay",2,[22,27,1],null,0,1],["2026-10-09","South Africa","Durban",1,[9,19,1],null,0,1],["2026-10-09","South Africa","Durban",2,null,["3",20,0],0,1],["2026-10-09","South Africa","Durban",3,[11,18,1],null,0,1],["2026-10-18","South Africa","Gqeberha",2,[14,24,1],null,0,1],["2026-10-18","South Africa","Gqeberha",3,[121,190,1],null,0,1],["2026-10-27","South Africa","Cape Town",2,[41,49,1],null,0,1],["2026-10-27","South Africa","Cape Town",3,null,["5",15,0],0,1],["2026-10-27","South Africa","Cape Town",4,[14,26,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[3,12,1],null,0,1],["2026-12-09","New Zealand","Perth",2,null,["7",22,0],0,1],["2026-12-09","New Zealand","Perth",3,[24,39,1],null,0,1],["2026-12-17","New Zealand","Adelaide",1,null,["1",4,0],0,1],["2026-12-17","New Zealand","Adelaide",2,[151,227,1],null,0,1],["2026-12-17","New Zealand","Adelaide",4,[55,68,1],null,0,1]],"539511":[["2019-12-25","Australia","Melbourne",2,[0,1,1],null,1,0],["2019-12-25","Australia","Melbourne",4,[33,52,1],null,1,0],["2026-06-17","England","London",1,[24,57,1],null,0,1],["2026-06-17","England","London",3,[121,171,1],null,0,1],["2026-06-25","England","Nottingham",1,[36,48,1],null,0,1],["2026-06-25","England","Nottingham",3,[16,41,1],null,0,1],["2026-11-18","India","Wellington",1,[175,335,0],null,0,1],["2026-11-18","India","Wellington",3,[31,59,1],null,0,1],["2026-11-26","India","Christchurch",1,[16,46,1],null,0,1],["2026-11-26","India","Christchurch",3,[22,42,1],null,0,1],["2026-12-09","Australia","Perth",2,[125,277,1],null,0,1],["2026-12-17","Australia","Adelaide",1,[12,25,1],null,0,1],["2026-12-17","Australia","Adelaide",3,[23,31,1],null,0,1]],"622772":[["2025-12-09","West Indies","Wellington",1,null,["18",66,3],0,1],["2025-12-09","West Indies","Wellington",2,[13,11,1],null,0,1],["2025-12-09","West Indies","Wellington",3,null,["12",45,3],0,1],["2025-12-17","West Indies","Mount Maunganui",2,null,["21.2",89,2],0,1],["2025-12-17","West Indies","Mount Maunganui",4,null,["14",26,0],0,1],["2026-12-17","Australia","Adelaide",1,[0,6,0],null,0,1],["2026-12-17","Australia","Adelaide",2,null,["26.5",64,4],0,1],["2026-12-17","Australia","Adelaide",4,null,["17",52,2],0,1]],"625960":[["2026-06-04","England","London",1,null,["14",62,5],0,1],["2026-06-04","England","London",2,[38,29,0],null,0,1],["2026-06-04","England","London",3,null,["12",41,1],0,1],["2026-06-04","England","London",4,[6,9,1],null,0,1],["2026-06-17","England","London",1,[41,48,1],null,0,1],["2026-06-17","England","London",2,null,["20",78,1],0,1],["2026-06-17","England","London",3,[6,9,1],null,0,1],["2026-06-17","England","London",4,null,["19",61,3],0,1],["2026-11-18","India","Wellington",1,[11,21,1],null,0,1],["2026-11-18","India","Wellington",2,null,["31",88,1],0,1],["2026-11-26","India","Christchurch",1,[19,26,1],null,0,1],["2026-11-26","India","Christchurch",2,null,["25.1",69,4],0,1],["2026-11-26","India","Christchurch",4,null,["14.4",28,0],0,1],["2026-12-09","Australia","Perth",1,null,["21",74,2],0,1],["2026-12-09","Australia","Perth",2,[10,7,1],null,0,1],["2026-12-09","Australia","Perth",3,null,["22",64,1],0,1]],"662235":[["2025-12-04","England","Brisbane",2,[23,25,1],null,0,1],["2025-12-16","England","Adelaide",1,[32,39,1],null,0,1],["2025-12-16","England","Adelaide",3,[10,20,1],null,0,1],["2026-10-27","South Africa","Cape Town",2,[102,135,1],null,0,1],["2026-10-27","South Africa","Cape Town",4,[4,17,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[14,20,1],null,0,1],["2026-12-09","New Zealand","Perth",3,[11,53,1],null,0,1],["2026-12-17","New Zealand","Adelaide",2,[99,170,1],null,0,1],["2026-12-17","New Zealand","Adelaide",4,[23,37,1],null,0,1]],"781285":[["2025-11-21","England","Perth",2,[0,2,1],null,0,1],["2025-11-21","England","Perth",4,[23,34,1],null,0,1],["2025-12-04","England","Brisbane",2,[72,78,1],null,0,1],["2025-12-04","England","Brisbane",4,[17,23,0],null,0,1],["2025-12-16","England","Adelaide",1,[18,27,1],null,0,1],["2025-12-16","England","Adelaide",3,[1,10,1],null,0,1],["2025-12-25","England","Melbourne",1,[10,23,1],null,1,1],["2025-12-25","England","Melbourne",3,[5,15,1],null,1,1],["2026-01-03","England","Sydney",2,[21,36,1],null,0,1],["2026-01-03","England","Sydney",4,[34,40,1],null,0,1],["2026-08-13","Bangladesh","Darwin",1,[23,37,1],null,0,1],["2026-08-13","Bangladesh","Darwin",3,[0,3,1],null,0,1]],"823509":[["2025-12-09","West Indies","Wellington",1,null,["7",19,1],0,1],["2025-12-09","West Indies","Wellington",2,[18,27,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",1,[29,49,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",2,null,["8",28,0],0,1],["2025-12-17","West Indies","Mount Maunganui",4,null,["5",14,1],0,1],["2026-06-04","England","London",2,[34,39,1],null,0,1],["2026-06-04","England","London",4,[44,52,0],null,0,1],["2026-06-17","England","London",1,[100,135,1],null,0,1],["2026-06-17","England","London",3,[3,10,1],null,0,1],["2026-11-18","India","Wellington",1,[118,216,1],null,0,1],["2026-11-18","India","Wellington",2,null,["24",154,3],0,1],["2026-11-18","India","Wellington",3,[26,126,0],null,0,1],["2026-11-26","India","Christchurch",1,[36,67,1],null,0,1],["2026-11-26","India","Christchurch",3,[10,7,0],null,0,1],["2026-11-26","India","Christchurch",4,null,["6",21,0],0,1],["2026-12-09","Australia","Perth",1,null,["12",36,0],0,1],["2026-12-09","Australia","Perth",2,[79,154,1],null,0,1],["2026-12-09","Australia","Perth",3,null,["37",62,0],0,1],["2026-12-17","Australia","Adelaide",1,[28,46,1],null,0,1],["2026-12-17","Australia","Adelaide",2,null,["18",43,0],0,1],["2026-12-17","Australia","Adelaide",3,[65,99,1],null,0,1],["2026-12-17","Australia","Adelaide",4,null,["7",30,0],0,1]],"959767":[["2025-12-01","West Indies","Christchurch",1,[3,6,1],null,0,1],["2025-12-01","West Indies","Christchurch",2,null,["1",0,0],0,1],["2025-12-01","West Indies","Christchurch",3,[176,185,1],null,0,1],["2025-12-01","West Indies","Christchurch",4,null,["21.3",69,0],0,1],["2025-12-09","West Indies","Wellington",2,[5,13,1],null,0,1],["2025-12-17","West Indies","Mount Maunganui",1,[72,106,0],null,0,1],["2025-12-17","West Indies","Mount Maunganui",3,[46,23,0],null,0,1],["2025-12-17","West Indies","Mount Maunganui",4,null,["2",0,1],0,1],["2026-05-27","Ireland","Belfast",1,[121,194,1],null,0,1],["2026-06-04","England","London",2,[0,1,1],null,0,1],["2026-06-04","England","London",4,[8,21,1],null,0,1],["2026-06-17","England","London",1,[33,51,1],null,0,1],["2026-06-17","England","London",2,null,["2",2,0],0,1],["2026-06-17","England","London",3,[76,99,1],null,0,1],["2026-06-17","England","London",4,null,["2",10,0],0,1],["2026-06-25","England","Nottingham",1,[7,22,1],null,0,1],["2026-06-25","England","Nottingham",3,[94,149,1],null,0,1],["2026-11-18","India","Wellington",1,[15,50,1],null,0,1],["2026-11-18","India","Wellington",2,null,["10",44,2],0,1],["2026-11-18","India","Wellington",3,[37,129,1],null,0,1],["2026-11-26","India","Christchurch",1,[0,9,1],null,0,1],["2026-11-26","India","Christchurch",2,null,["3",2,0],0,1],["2026-11-26","India","Christchurch",3,[120,174,1],null,0,1],["2026-12-09","Australia","Perth",1,null,["20",44,3],0,1],["2026-12-09","Australia","Perth",2,[12,51,1],null,0,1],["2026-12-09","Australia","Perth",3,null,["26",62,0],0,1],["2026-12-17","Australia","Adelaide",1,[49,63,1],null,0,1],["2026-12-17","Australia","Adelaide",2,null,["10",17,0],0,1],["2026-12-17","Australia","Adelaide",3,[29,45,1],null,0,1],["2026-12-17","Australia","Adelaide",4,null,["13.1",28,3],0,1]],"959771":[["2025-12-01","West Indies","Christchurch",1,[23,61,1],null,0,1],["2025-12-01","West Indies","Christchurch",2,null,["15",39,0],0,1],["2026-05-27","Ireland","Belfast",1,[17,13,1],null,0,1],["2026-05-27","Ireland","Belfast",2,null,["14",40,6],0,1],["2026-05-27","Ireland","Belfast",3,null,["15",53,2],0,1],["2026-06-04","England","London",1,null,["10.4",38,3],0,1],["2026-06-04","England","London",2,[15,18,1],null,0,1],["2026-06-04","England","London",3,null,["17",70,6],0,1],["2026-06-04","England","London",4,[4,3,1],null,0,1],["2026-06-17","England","London",1,[4,21,1],null,0,1],["2026-06-17","England","London",2,null,["18",57,1],0,1],["2026-06-17","England","London",3,[38,51,1],null,0,1],["2026-06-17","England","London",4,null,["9",48,0],0,1],["2026-06-25","England","Nottingham",1,[6,28,1],null,0,1],["2026-06-25","England","Nottingham",2,null,["23",91,4],0,1],["2026-06-25","England","Nottingham",3,[1,5,1],null,0,1],["2026-06-25","England","Nottingham",4,null,["16",64,2],0,1],["2026-11-18","India","Wellington",1,[14,44,1],null,0,1],["2026-11-18","India","Wellington",2,null,["29",84,1],0,1],["2026-11-26","India","Christchurch",1,[26,45,1],null,0,1],["2026-11-26","India","Christchurch",2,null,["18",54,2],0,1],["2026-11-26","India","Christchurch",4,null,["13",27,1],0,1],["2026-12-09","Australia","Perth",1,null,["25.5",72,3],0,1],["2026-12-09","Australia","Perth",2,[38,65,1],null,0,1],["2026-12-09","Australia","Perth",3,null,["25",59,0],0,1],["2026-12-17","Australia","Adelaide",1,[47,90,1],null,0,1],["2026-12-17","Australia","Adelaide",2,null,["23",45,5],0,1],["2026-12-17","Australia","Adelaide",3,[38,57,1],null,0,1],["2026-12-17","Australia","Adelaide",4,null,["20",63,0],0,1]],"1076713":[["2020-12-25","India","Melbourne",1,[12,60,1],null,1,0],["2020-12-25","India","Melbourne",2,null,["12",31,0],1,0],["2020-12-25","India","Melbourne",3,[45,146,1],null,1,0],["2021-12-25","England","Melbourne",1,null,["8",7,1],1,0],["2021-12-25","England","Melbourne",2,[17,63,1],null,1,0],["2021-12-25","England","Melbourne",3,null,["3.4",8,1],1,0],["2022-12-26","South Africa","Melbourne",1,null,["10.4",27,5],1,0],["2022-12-26","South Africa","Melbourne",2,[51,177,0],null,1,0],["2025-11-21","England","Perth",1,null,["1",10,1],0,1],["2025-11-21","England","Perth",2,[24,50,1],null,0,1],["2025-11-21","England","Perth",3,null,["2",13,0],0,1],["2025-12-04","England","Brisbane",1,null,["8",43,0],0,1],["2025-12-04","England","Brisbane",2,[45,57,1],null,0,1],["2025-12-04","England","Brisbane",3,null,["5",15,0],0,1],["2025-12-16","England","Adelaide",1,[0,2,1],null,0,1],["2025-12-16","England","Adelaide",2,null,["11",33,1],0,1],["2025-12-16","England","Adelaide",3,[7,7,1],null,0,1],["2025-12-16","England","Adelaide",4,null,["10",44,0],0,1],["2025-12-25","England","Melbourne",1,[17,34,1],null,1,1],["2025-12-25","England","Melbourne",2,null,["0.5",0,1],1,1],["2025-12-25","England","Melbourne",3,[19,29,1],null,1,1],["2026-01-03","England","Sydney",1,null,["18",85,1],0,1],["2026-01-03","England","Sydney",2,[37,64,1],null,0,1],["2026-01-03","England","Sydney",3,null,["6",40,0],0,1],["2026-01-03","England","Sydney",4,[22,27,0],null,0,1],["2026-08-13","Bangladesh","Darwin",1,[13,13,1],null,0,1],["2026-08-13","Bangladesh","Darwin",2,null,["10",34,0],0,1],["2026-08-13","Bangladesh","Darwin",3,[104,201,1],null,0,1],["2026-08-22","Bangladesh","Mackay",2,[67,105,1],null,0,1],["2026-10-27","South Africa","Cape Town",2,[65,110,1],null,0,1],["2026-10-27","South Africa","Cape Town",4,[27,110,1],null,0,1],["2026-12-09","New Zealand","Perth",1,[59,77,1],null,0,1],["2026-12-09","New Zealand","Perth",2,null,["14",36,0],0,1],["2026-12-09","New Zealand","Perth",3,[48,107,1],null,0,1],["2026-12-17","New Zealand","Adelaide",1,null,["16",56,1],0,1],["2026-12-17","New Zealand","Adelaide",2,[24,49,1],null,0,1],["2026-12-17","New Zealand","Adelaide",3,null,["8",49,1],0,1],["2026-12-17","New Zealand","Adelaide",4,[40,71,1],null,0,1]],"1193685":[],"1202236":[["2026-12-09","New Zealand","Perth",1,[144,339,1],null,0,1],["2026-12-09","New Zealand","Perth",3,[65,133,1],null,0,1],["2026-12-17","New Zealand","Adelaide",2,[11,48,1],null,0,1],["2026-12-17","New Zealand","Adelaide",4,[3,12,1],null,0,1]]},"first":[[2016,"Pakistan",443,9,"lost"],[2017,"Australia",327,10,"drew"],[2018,"India",443,7,"won"],[2019,"Australia",467,10,"won"],[2020,"Australia",195,10,"lost"],[2021,"England",185,10,"lost"],[2022,"South Africa",189,10,"lost"],[2023,"Australia",318,10,"won"],[2024,"Australia",474,10,"won"],[2025,"Australia",152,10,"lost"]]};
+let M={"names":{"2":"Australia","5":"New Zealand"},"innings":[{"p":1,"team":"2","r":40,"w":2,"o":8.4,"end":"","cur":true}],"players":[{"id":"530011","n":"Travis Head","s":"Head","team":"2","cap":false,"now":"non-striker","i":0,"bat":{"1":{"r":30,"b":24,"out":false,"f":4,"x":0,"how":"not out","pos":1,"z":[0,1,5,0,4,8,7,5]}},"bowl":{},"pos":1},{"id":"781285","n":"Jake Weatherald","s":"Weatherald","team":"2","cap":false,"now":"","i":1,"bat":{"1":{"r":4,"b":17,"out":true,"f":0,"x":0,"how":"c Rae b Jamieson","pos":2,"z":[0,0,2,0,1,0,0,1]}},"bowl":{},"pos":2},{"id":"1202236","n":"Jack Clayton","s":"Clayton","team":"2","cap":false,"now":"","i":2,"bat":{"1":{"r":1,"b":12,"out":true,"f":0,"x":0,"how":"c Latham b Henry","pos":3,"z":[0,0,0,0,1,0,0,0]}},"bowl":{},"pos":3},{"id":"267192","n":"Steven Smith","s":"Smith","team":"2","cap":false,"now":"","i":3,"bat":{},"bowl":{},"pos":4},{"id":"1076713","n":"Cameron Green","s":"Green","team":"2","cap":false,"now":"","i":4,"bat":{},"bowl":{},"pos":5},{"id":"662235","n":"Josh Inglis","s":"Inglis","team":"2","cap":false,"now":"","i":5,"bat":{},"bowl":{},"pos":6},{"id":"326434","n":"Alex Carey","s":"Carey","team":"2","cap":false,"now":"","i":6,"bat":{},"bowl":{},"pos":7},{"id":"489889","n":"Pat Cummins","s":"Cummins","team":"2","cap":true,"now":"","i":7,"bat":{},"bowl":{},"pos":8},{"id":"1193685","n":"Todd Murphy","s":"Murphy","team":"2","cap":false,"now":"","i":8,"bat":{},"bowl":{},"pos":9},{"id":"446548","n":"Scott Boland","s":"Boland","team":"2","cap":false,"now":"","i":9,"bat":{},"bowl":{},"pos":10},{"id":"288284","n":"Josh Hazlewood","s":"Hazlewood","team":"2","cap":false,"now":"","i":10,"bat":{},"bowl":{},"pos":11},{"id":"388802","n":"Tom Latham","s":"Latham","team":"5","cap":true,"now":"","i":0,"bat":{},"bowl":{}},{"id":"379140","n":"Devon Conway","s":"Conway","team":"5","cap":false,"now":"","i":1,"bat":{},"bowl":{}},{"id":"539511","n":"Henry Nicholls","s":"Nicholls","team":"5","cap":false,"now":"","i":2,"bat":{},"bowl":{}},{"id":"959767","n":"Rachin Ravindra","s":"Ravindra","team":"5","cap":false,"now":"","i":3,"bat":{},"bowl":{}},{"id":"381743","n":"Daryl Mitchell","s":"Mitchell","team":"5","cap":false,"now":"","i":4,"bat":{},"bowl":{}},{"id":"440516","n":"Tom Blundell","s":"Blundell","team":"5","cap":false,"now":"","i":5,"bat":{},"bowl":{}},{"id":"823509","n":"Glenn Phillips","s":"Phillips","team":"5","cap":false,"now":"","i":6,"bat":{},"bowl":{}},{"id":"959771","n":"Nathan Smith","s":"Smith","team":"5","cap":false,"now":"","i":7,"bat":{},"bowl":{}},{"id":"625960","n":"Kyle Jamieson","s":"Jamieson","team":"5","cap":false,"now":"previous bowler","i":8,"bat":{},"bowl":{"1":{"o":4,"r":23,"w":1,"e":5.75,"b":24,"pos":2}}},{"id":"506612","n":"Matt Henry","s":"Henry","team":"5","cap":false,"now":"current bowler","i":9,"bat":{},"bowl":{"1":{"o":4.4,"r":13,"w":1,"e":2.78,"b":28,"pos":1}}},{"id":"622772","n":"Michael Rae","s":"Rae","team":"5","cap":false,"now":"","i":10,"bat":{},"bowl":{}}],"state":"in","label":"Live","session":"Day 1  Session 1","summary":"New Zealand won toss & fielded","at":1798243946264};
+const URL_="https://site.web.api.espn.com/apis/site/v2/sports/cricket/24270/summary?event=1528713";
+/*NORM*/
+function normalise(d){
+  const c=d.header.competitions[0],st=c.status,num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+  const clean=s=>String(s||'').replace(/&amp;/g,'&').replace(/\bwkts\b/,'wickets').replace(/\bwkt\b/,'wicket').replace(/\binns\b/,'innings');
+  const names={};d.rosters.forEach(r=>names[r.team.id]=r.team.displayName);
+  const innings=[];
+  c.competitors.forEach(t=>(t.linescores||[]).forEach(l=>{if(l.isBatting)innings.push({p:l.period,team:String(t.id),r:l.runs,w:l.wickets,o:l.overs,end:l.description||'',cur:!!l.isCurrent})}));
+  innings.sort((a,b)=>a.p-b.p);
+  const players=[];
+  d.rosters.forEach(t=>t.roster.forEach((p,i)=>{
+    const o={id:String(p.athlete.id),n:p.athlete.displayName,s:p.athlete.shortName||p.athlete.displayName,team:String(t.team.id),cap:!!p.captain,now:p.active?p.activeName:'',i,bat:{},bowl:{}};
+    (p.linescores||[]).forEach(l=>(l.linescores||[]).forEach(m=>{
+      const s={};((m.statistics||{}).categories||[]).forEach(g=>g.stats.forEach(x=>s[x.name]=x.displayValue));
+      const b=m.batting||(m.statistics||{}).batting||{};
+      if(s.battingPosition)o.pos=num(s.battingPosition)||o.pos;
+      if(s.batted==='1')o.bat[l.period]={r:num(s.runs),b:num(s.ballsFaced),out:num(s.outs)>0,f:num(s.fours),x:num(s.sixes),how:clean((b.outDetails||{}).shortText||s.dismissalCard),pos:num(s.battingPosition),z:(b.wagonZone||[]).map(z=>num(z.runs))};
+      if(s.inningsBowled==='1')o.bowl[l.period]={o:num(s.overs),r:num(s.conceded),w:num(s.wickets),e:num(s.economyRate),b:num(s.balls),pos:num(s.bowlingPosition)};
+    }));
+    players.push(o)}));
+  return{names,innings,players,state:st.type.state,label:st.type.description||'',session:st.session||'',summary:clean(st.summary),at:Date.now()};
+}
+/*END*/
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const W=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const r0=n=>Math.round(n),r1=n=>(Math.round(n*10)/10).toFixed(1);
+const poss=n=>n+(/s$/.test(n)?"'":"'s");
+const C=id=>{const c=BASE.career[id]||{};return{avg:parseFloat(c.battingAverage)||0,sr:parseFloat(c.battingStrikeRate)||0,runs:+c.runs||0,m:+c.matches||0,hs:c.highScore||'-',wk:+c.wickets||0,ba:parseFloat(c.bowlingAverage)||0,bsr:parseFloat(c.bowlingStrikeRate)||0,ec:parseFloat(c.economyRate)||0,hand:c.hand,role:c.role,style:c.bowlstyle}};
+const past=(id,mcg)=>(BASE.hist[id]||[]).filter(h=>h[4]&&(mcg?h[6]:h[7])).map(h=>({date:h[0],opp:h[1],at:h[2],r:h[4][0],b:h[4][1],out:h[4][2]}));
+const sum=l=>{const r=l.reduce((a,x)=>a+x.r,0),b=l.reduce((a,x)=>a+x.b,0),o=l.reduce((a,x)=>a+x.out,0);return{n:l.length,r,avg:o?r/o:null,sr:b?100*r/b:null,hs:l.length?Math.max(...l.map(x=>x.r)):null}};
+const when=d=>new Date(d+'T12:00:00').toLocaleDateString('en-AU',{month:'short',year:'numeric'});
+const score=i=>(i.w>=10?'':i.w+'/')+i.r+(/declared/.test(i.end)?' dec':'');
+const ord=i=>{const k=M.innings.filter(x=>x.team===i.team&&x.p<=i.p).length;return k===1?'1st innings':'2nd innings'};
+const cur=()=>M.innings.find(i=>i.cur)||M.innings[M.innings.length-1];
+const other=t=>Object.keys(M.names).find(k=>k!==t);
+const total=(t,before)=>M.innings.filter(i=>i.team===t&&(!before||i.p<before)).reduce((a,i)=>a+i.r,0);
+let pick=null,userInn=null,mcg=false,openList=false,ok=null;
+
+function situation(){
+  const i=cur();if(!i)return'Play is yet to start.';
+  if(M.state==='post')return M.summary+'.';
+  const T=M.names[i.team],O=M.names[other(i.team)],left=10-i.w;
+  const lost=i.w?'lost '+W[i.w]+' of their ten wickets':'not lost a wicket';
+  const done=i.end&&!/target/.test(i.end);
+  if(i.p===4){const need=total(other(i.team))-total(i.team,4)+1-i.r;return need>0?`${T} need ${pl(need,'more run')} to win, with ${pl(left,'wicket')} left.`:`${T} have reached their target.`}
+  const diff=total(i.team)-total(other(i.team)),gap=diff===0?'level with':`${pl(Math.abs(diff),'run')} ${diff>0?'ahead of':'behind'}`;
+  if(done)return`${T} ${/declared/.test(i.end)?'closed their innings at '+i.r:'are all out for '+i.r}${i.p>1?`, ${gap} ${O} overall`:''}.`;
+  if(i.p===1)return`${T} are batting first. They've made ${pl(i.r,'run')} and ${lost}.`;
+  return`${T} are ${gap} ${O}. In this innings they've made ${pl(i.r,'run')} and ${lost}.`;
+}
+
+function facts(){
+  const out=[],i=cur();if(!i)return out;
+  const batting=M.players.filter(p=>p.team===i.team&&p.bat[i.p]);
+  const live=batting.filter(p=>/striker/.test(p.now)&&!p.bat[i.p].out).sort((a,b)=>b.bat[i.p].r-a.bat[i.p].r);
+  const top=[...batting].sort((a,b)=>b.bat[i.p].r-a.bat[i.p].r)[0];
+  const list=M.state==='post'?(top?[top]:[]):live;
+  list.filter(p=>C(p.id).m).forEach(p=>{const b=b_(p,i.p),c=C(p.id),n=p.n;
+    const small=c.m<8?` That average comes from only ${pl(c.m,'Test')}, so treat it lightly.`:'';
+    if(b.r>=100)out.push(`${n} has made a hundred, the score batters are judged by. The career average is ${r0(c.avg)}.`);
+    else if(b.r>=50&&!b.out)out.push(`${n} has passed fifty and needs ${b.r===99?'one more':100-b.r+' more'} for a hundred.`);
+    else if(b.r>c.avg)out.push(`${n} has ${b.r} and is already past a career average of ${r0(c.avg)}.${small}`);
+    else out.push(`${n} averages ${r0(c.avg)} in Tests, so ${pl(Math.max(1,Math.ceil(c.avg-b.r)),'more run')} would make this a normal day out.${small}`);
+    if(b.b>=15&&c.m>=5){const s=100*b.r/b.b;if(s>c.sr*1.25)out.push(`${n} is scoring quickly, at ${r0(s)} runs per 100 balls. The career rate is ${r0(c.sr)}.`);else if(s<c.sr*.6)out.push(`${n} is being careful, at ${r0(s)} runs per 100 balls. The career rate is ${r0(c.sr)}.`)}
+  });
+  M.players.forEach(p=>{const c=C(p.id);if(!c.m)return;
+    if(c.m+1===100||c.m+1===50)out.push(`This is ${poss(p.n)} ${c.m+1}th Test.`);
+    const w=c.wk+Object.values(p.bowl).reduce((a,x)=>a+x.w,0),nx=Math.ceil((w+.5)/100)*100;
+    const hit=Math.floor(w/100)*100;
+    if(hit>c.wk&&hit>0)out.push(`${p.n} reached ${hit} Test wickets in this match.`);
+    else if(nx-w<=4)out.push(`${p.n} needs ${nx-w===1?'one more wicket':W[nx-w]+' more wickets'} to reach ${nx} in Tests.`);
+    const r=c.runs+Object.values(p.bat).reduce((a,x)=>a+x.r,0),nr=Math.ceil((r+1)/1000)*1000;
+    const hr=Math.floor(r/1000)*1000;
+    if(hr>c.runs&&hr>0)out.push(`${p.n} reached ${hr.toLocaleString()} Test runs in this match.`);
+    else if(nr-r<=60&&nr>=2000)out.push(`${p.n} needs ${nr-r} more runs to reach ${nr.toLocaleString()} in Tests.`);
+  });
+  const sm=M.players.map(p=>({p,s:sum(past(p.id,1))})).filter(x=>x.p.team===i.team&&x.s.n>=8&&x.s.avg&&x.p.pos<=7&&x.s.avg>C(x.p.id).avg*1.15)[0];
+  if(sm)out.push(`${sm.p.n} loves this fixture, averaging ${r0(sm.s.avg)} across the past ten Boxing Day Tests against ${r0(C(sm.p.id).avg)} overall.`);
+  return out.slice(0,6);
+}
+const b_=(p,k)=>p.bat[k];
+
+function board(){
+  $('sess').textContent=[M.session.replace(/\s+Session /,', session '),M.state==='in'&&M.label!=='Live'?M.label:''].filter(Boolean).join(', ');
+  const i=cur(),box=$('teams');box.textContent='';
+  const first=M.innings[0]?M.innings[0].team:Object.keys(M.names)[0];
+  [first,other(first)].forEach(t=>{const l=M.innings.filter(x=>x.team===t),on=i&&i.team===t;
+    const r=el('div','team'+(on||M.state==='post'?'':' off'));r.append(el('span','',M.names[t]),el('span','',l.length?l.map(score).join(' & '):'yet to bat'));box.append(r)});
+  const cr=$('crease');cr.textContent='';
+  if(i&&M.state!=='post'){
+    M.players.filter(p=>/striker/.test(p.now)&&p.bat[i.p]&&!p.bat[i.p].out).sort((a,b)=>a.bat[i.p].pos-b.bat[i.p].pos).forEach(p=>{const d=el('span');d.append(el('b','',p.s+' '+p.bat[i.p].r),' ',el('i','','off '+pl(p.bat[i.p].b,'ball')));cr.append(d)});
+    M.players.filter(p=>p.now==='current bowler'&&p.bowl[i.p]).forEach(p=>{const d=el('span'),b=p.bowl[i.p];d.append(el('b','',p.s),' ',el('i','',`bowling, ${b.w} for ${b.r}`));cr.append(d)});
+    cr.append(el('i','',`After ${i.o} overs`));
+  }
+  $('say').textContent=situation();
+  $('ctx').textContent=M.state==='post'?'':"New Zealand lead the four-Test series 1-0 with this match and Sydney to come. A win here gives them the series, and they haven't won one in Australia since 1985-86.";
+  const f=$('facts');f.textContent='';facts().forEach(t=>f.append(el('li','',t)));
+}
+
+const viewInn=()=>{if(userInn){const[t,p]=userInn.split(':');return{team:t,p:+p}}const i=cur();return i?{team:i.team,p:i.p}:{team:Object.keys(M.names)[0],p:0}};
+function controls(){
+  const v=viewInn(),box=$('inn');box.textContent='';
+  const opts=M.innings.map(i=>[i.team+':'+i.p,M.names[i.team]+(M.innings.filter(x=>x.team===i.team).length>1?' '+ord(i).slice(0,3):'')]);
+  Object.keys(M.names).forEach(t=>{if(!M.innings.some(i=>i.team===t))opts.push([t+':0',M.names[t]])});
+  opts.forEach(([k,l])=>{const b=el('button','',l);b.type='button';b.setAttribute('aria-pressed',k===v.team+':'+v.p);b.onclick=()=>{const c=cur();userInn=c&&k===c.team+':'+c.p?null:k;pick=null;draw()};box.append(b)});
+  const r=$('rng');r.textContent='';
+  [[false,'Since Nov 2025'],[true,'Boxing Days since 2016']].forEach(([k,l])=>{const b=el('button','',l);b.type='button';b.setAttribute('aria-pressed',k===mcg);b.onclick=()=>{mcg=k;draw()};r.append(b)});
+}
+function chart(){
+  const v=viewInn(),box=$('chart'),foc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null;
+  const L=M.players.filter(p=>p.team===v.team).sort((a,b)=>((a.bat[v.p]||{}).pos||a.pos||a.i+1)-((b.bat[v.p]||{}).pos||b.pos||b.i+1)||a.i-b.i);
+  if(!pick||!L.some(p=>p.id===pick)){const n=L.filter(p=>p.bat[v.p]&&/striker/.test(p.now)&&!p.bat[v.p].out).sort((a,b)=>b.bat[v.p].r-a.bat[v.p].r)[0]||L.filter(p=>p.bat[v.p]).sort((a,b)=>b.bat[v.p].r-a.bat[v.p].r)[0]||L[0];pick=n&&n.id}
+  let mx=100;L.forEach(p=>{past(p.id,mcg).forEach(h=>mx=Math.max(mx,h.r));if(p.bat[v.p])mx=Math.max(mx,p.bat[v.p].r)});mx=Math.ceil((mx+5)/50)*50;
+  const ticks=[];for(let t=0;t<=mx;t+=50)ticks.push(t);
+  box.textContent='';
+  const ax=el('div','axis'),ad=el('div');ticks.forEach((t,k)=>{const e=el('em','',t===0?'0 runs':t);e.style.left=100*t/mx+'%';ad.append(e)});ax.append(ad);box.append(ax);
+  const det=DET;
+  const wide=matchMedia('(min-width:980px)').matches;
+  L.forEach(p=>{const b=p.bat[v.p],c=C(p.id),row=el('button','row');row.type='button';row.dataset.id=p.id;row.setAttribute('aria-expanded',p.id===pick);
+    const who=el('span','who',p.n),st=b?(b.out?b.how:(/striker/.test(p.now)&&M.state!=='post'?'batting now':'not out')):'yet to bat';who.append(el('small','',st));
+    const sc=b?el('span','sc',b.r+(b.out?'':'*')):el('span','sc no','');
+    const pt=el('span','plot');ticks.forEach(t=>{const g=el('span','g');g.style.left=100*t/mx+'%';pt.append(g)});
+    const h=past(p.id,mcg);row._h=h;row.append(who,sc,pt);box.append(row);
+    const w=pt.clientWidth||300,used=[],px=[];
+    [...h].sort((a,b)=>a.r-b.r).forEach(x=>{const X=w*x.r/mx;let k=0;while(used.some(u=>u[1]===k&&Math.abs(u[0]-X)<9.5))k++;used.push([X,k]);px.push([x,X,k])});
+    const deep=Math.max(0,...px.map(a=>a[2])),step=deep>3?28/deep:9;
+    px.forEach(([x,X,k])=>{const d=el('span','d');d.style.left=100*x.r/mx+'%';d.style.bottom=13+k*step+'px';d._x=x;pt.append(d)});
+    if(c.avg){const a=el('span','a');a.style.left=100*c.avg/mx+'%';a.append(el('span','',r0(c.avg)));pt.append(a)}
+    if(!h.length&&mcg)pt.append(Object.assign(el('span','none','No Boxing Day Test innings from 2016 to 2025'),{style:`left:${Math.min(60,100*c.avg/mx+9)}%`}));
+    if(b){const t=el('span','t');t.style.width=100*b.r/mx+'%';pt.append(t)}
+    row.onclick=()=>{pick=p.id;draw();const n=box.querySelector(`[data-id="${p.id}"]`);n&&n.focus({preventScroll:true})};
+    row.onpointermove=e=>{if(e.pointerType==='touch')return;let best=null,bd=22;pt.querySelectorAll('.d').forEach(d=>{const q=d.getBoundingClientRect(),D=Math.hypot(e.clientX-q.x-4.5,e.clientY-q.y-4.5);d.classList.remove('hot');if(D<bd){bd=D;best=d}});const tp=$('tip');if(!best){tp.style.display='none';return}best.classList.add('hot');const x=best._x;tp.textContent='';tp.append(el('b','',x.r+(x.out?'':' not out')),`${pl(x.b,'ball')} v ${x.opp}, ${x.at}, ${when(x.date)}`);tp.style.display='block';tp.style.left=Math.min(e.clientX+14,innerWidth-240)+'px';tp.style.top=e.clientY+16+'px'};
+    row.onpointerleave=()=>{$('tip').style.display='none';pt.querySelectorAll('.hot').forEach(d=>d.classList.remove('hot'))};
+    if(p.id===pick){detail(p,v);if(!wide)row.after(det)}
+  });
+  if(wide)document.querySelector('.cols').append(det);
+  if(foc){const n=box.querySelector(`[data-id="${foc}"]`);n&&n.focus({preventScroll:true})}
+}
+const LH=['Third','Point','Cover','Long off','Long on','Midwicket','Square leg','Fine leg'],RH=['Fine leg','Square leg','Midwicket','Long on','Long off','Cover','Point','Third'];
+function field(b,hand){
+  const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),A=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+  const cx=200,cy=170,rx=194,ry=164,nm=/^L/.test(hand||'')?LH:RH,z=b.z,T=z.reduce((a,x)=>a+x,0)||1,mxz=Math.max(...z,1);
+  s.setAttribute('viewBox','0 0 400 340');s.setAttribute('role','img');s.setAttribute('aria-label','Runs by part of the field. '+nm.map((n,i)=>n+' '+z[i]).join(', '));
+  A('ellipse',{cx,cy,rx,ry,fill:'#2c7a3f'});
+  for(let i=0;i<8;i++){const pt=a=>{const r=a*Math.PI/180;const X=Math.sin(r),Y=-Math.cos(r),k=1/Math.hypot(X/rx,Y/ry);return[cx+X*k,cy+Y*k]},a0=i*45,p0=pt(a0),p1=pt(a0+45);
+    const f=z[i]/mxz,op=z[i]?.14+.72*f:0;
+    A('path',{d:`M${cx} ${cy}L${p0}A${rx} ${ry} 0 0 1 ${p1}Z`,fill:'#fff','fill-opacity':op,stroke:'#fff','stroke-opacity':.55,'stroke-width':1.5});
+    const q=pt(a0+22.5),dark=op>.36,ink=dark?'#0f2a17':'#fff',X=cx+(q[0]-cx)*.68,Y=cy+(q[1]-cy)*.68;
+    A('text',{x:X,y:Y+2,'text-anchor':'middle','font-size':z[i]?27:18,'font-weight':700,fill:ink,'fill-opacity':z[i]?1:.8},z[i]);
+    A('text',{x:X,y:Y+18,'text-anchor':'middle','font-size':14,fill:ink},nm[i]);
+  }
+  A('ellipse',{cx,cy,rx,ry,fill:'none',stroke:'#fff','stroke-width':3});
+  A('rect',{x:cx-8,y:cy-30,width:16,height:60,fill:'#d9c48f'});
+  A('circle',{cx,cy:cy-24,r:4.5,fill:'#14181b'});
+  return s;
+}
+function detail(p,v){
+  const d=DET,b=p.bat[v.p],c=C(p.id),rec=sum(past(p.id,0)),bx=sum(past(p.id,1));d.textContent='';
+  d.append(el('h3','',p.n+(p.cap?' (captain)':'')));
+  d.append(el('p','role',[c.role,/^L/.test(c.hand)?'left-handed':'right-handed',pl(c.m,'Test')+' before this one'].filter(Boolean).join(', ')));
+  let t='';
+  if(b){t=`${b.out?'Made':'Has'} ${b.r} from ${pl(b.b,'ball')}${b.f||b.x?`, including ${[b.f?pl(b.f,'four'):'',b.x?(b.x===1?'1 six':b.x+' sixes'):''].filter(Boolean).join(' and ')}`:''}. `;
+    t+=b.r>=c.avg?`That beats a career average of ${r0(c.avg)}. `:b.out?`The career average is ${r0(c.avg)}, so this one fell short. `:`The career average is ${r0(c.avg)}. `}
+  else t=`${v.p&&M.state==='post'?'Did not bat':'Yet to bat'}. The career average is ${r0(c.avg)}. `;
+  if(rec.n>=6&&rec.avg!=null&&c.m>=15){const q=rec.avg/c.avg;t+=q>1.12?`Form is good, with an average of ${r0(rec.avg)} since November 2025.`:q<.88?`Form has been poor, with an average of ${r0(rec.avg)} since November 2025.`:`Form since November 2025 is about normal, at ${r0(rec.avg)}.`}
+  d.append(el('p','t',t));
+  if(b&&b.z.length===8&&b.r){d.append(field(b,c.hand));d.append(el('p','cap',"Runs by part of the field, seen from the TV camera behind the bowler. The black dot is the batter. The names are what commentators call each area, and they swap sides for left and right-handers."))}
+  const tb=el('table'),hd=el('thead'),hr=el('tr');['','This innings','Career','Since Nov 2025','Boxing Days'].forEach(x=>hr.append(el('th','',x)));hd.append(hr);tb.append(hd);
+  const body=el('tbody'),f=x=>x==null?'–':r1(x);
+  [['Runs or average',b?b.r+(b.out?'':'*'):'–',r1(c.avg),f(rec.avg),f(bx.avg)],['Runs per 100 balls',b&&b.b?r0(100*b.r/b.b):'–',r0(c.sr),rec.sr==null?'–':r0(rec.sr),bx.sr==null?'–':r0(bx.sr)],['Highest score','–',c.hs,rec.hs??'–',bx.hs??'–'],['Innings','',' ',rec.n,bx.n]].forEach((r,k)=>{if(k===3){r[2]='';}const tr=el('tr');r.forEach((x,j)=>tr.append(el(j?'td':'th',j===1?'n':'',x)));body.append(tr)});
+  tb.append(body);d.append(tb);
+  const l=past(p.id,mcg);
+  if(l.length){const de=el('details');de.open=openList;de.ontoggle=()=>openList=de.open;de.append(el('summary','',mcg?'List the Boxing Day innings':'List the innings since November 2025'));const w=el('div','lst'),t2=el('table'),h2=el('thead'),tr=el('tr');['Match','Runs','Balls'].forEach(x=>tr.append(el('th','',x)));h2.append(tr);t2.append(h2);const b2=el('tbody');
+    [...l].reverse().forEach(x=>{const r=el('tr');r.append(el('td','',`${when(x.date)} v ${x.opp}, ${x.at}`),el('td','n',x.r+(x.out?'':'*')),el('td','',x.b));b2.append(r)});t2.append(b2);w.append(t2);de.append(w);d.append(de)}
+}
+function bowlers(){
+  const v=viewInn(),box=$('bowl');box.textContent='';
+  const i=M.innings.find(x=>x.p===v.p)||cur();if(!i)return;const f=other(i.team);
+  $('bh').textContent=`${poss(M.names[f])} bowlers in this innings`;
+  const L=M.players.filter(p=>p.team===f&&p.bowl[i.p]).sort((a,b)=>b.bowl[i.p].w-a.bowl[i.p].w||a.bowl[i.p].r-b.bowl[i.p].r);
+  const t=el('table','bowl'),h=el('thead'),hr=el('tr');['Bowler','This innings','Runs an over','Usual runs an over','Usually takes a wicket'].forEach(x=>hr.append(el('th','',x)));h.append(hr);t.append(h);const b=el('tbody');
+  L.forEach(p=>{const x=p.bowl[i.p],c=C(p.id),tr=el('tr'),n=el('td','',p.n);if(p.now==='current bowler'&&i.cur&&M.state!=='post')n.append(el('small','','bowling now'));
+    const g=el('td','n',`${x.w} for ${x.r}`);g.append(el('small','',pl(x.o,'over')));tr.append(n,g,el('td','',r1(x.e)),el('td','',c.ec?r1(c.ec):'–'),el('td','',c.bsr?`every ${r0(c.bsr)} balls`:'–'));b.append(tr)});
+  t.append(b);box.append(t);
+}
+function firsts(){
+  const i=M.innings.find(x=>x.p===1),F=BASE.first,av=F.reduce((a,x)=>a+x[2],0)/F.length,n=k=>F.filter(x=>x[4]===k).length;
+  $('fl').textContent=`Over the past ten years the side batting first on Boxing Day has averaged ${r0(av)}. Those sides won ${W[n('won')]}, lost ${W[n('lost')]} and drew ${W[n('drew')]}.`;
+  const mx=Math.max(...F.map(x=>x[2]),i?i.r:0)*1.14,box=$('first');box.textContent='';
+  const rows=[...F].reverse().map(x=>[x[0]+' '+x[1],x[2],x[4],0]);if(i)rows.unshift(['2026 '+M.names[i.team],i.r,M.state==='post'||i.end?'':'so far',1]);
+  rows.forEach(([l,r,e,me],k)=>{const d=el('div','f'+(me?' me':'')),p=el('span','p'),b=el('span','b'),a=el('u');b.style.width=100*r/mx+'%';b.style.flex='none';a.style.left=100*av/mx+'%';p.append(b,a,el('b','',r));d.append(el('span','',l),p,el('span','',e));box.append(d)});
+  const k=el('div','key');k.append(Object.assign(el('span'),{innerHTML:'<i class="k3"></i>'}));k.firstChild.append(`Ten-year average, ${r0(av)}`);box.append(k);
+}
+function glossary(){
+  const i=cur(),s=i?`${i.w}/${i.r}`:'1/37',g=$('gl');g.textContent='';
+  [[s,i?`Said "${i.w===0?'none':W[i.w]} for ${i.r}". That's ${pl(i.w,'wicket')} lost and ${pl(i.r,'run')} made. Overseas commentators say it the other way around.`:'Wickets lost, then runs made.'],
+   ['Over','Six balls from one bowler. Then someone else bowls from the other end.'],
+   ['Wicket','A batter getting out. A side has eleven players and bats in pairs, so ten wickets ends the innings.'],
+   ['Average','Runs made divided by times out. Over 40 is very good in Tests and over 50 is rare.'],
+   ['Strike rate','Runs per 100 balls. Around 50 is normal in a Test, where there is plenty of time.'],
+   ['Fifty and century','50 and 100 runs by one batter. The crowd claps both, and a century is the one people remember.'],
+   ['Innings','A turn at batting. Each side gets two in a Test, and the match can run for five days.'],
+   ['Declare','A captain can stop batting early to leave enough time to bowl the other side out.']
+  ].forEach(([a,b])=>{const d=el('div');d.append(el('dt','',a),el('dd','',b));g.append(d)});
+}
+const hm=t=>new Date(t).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+function stamp(){const day=new Date(M.at).toDateString()===new Date().toDateString()?'':' on '+new Date(M.at).toLocaleDateString('en-AU',{day:'numeric',month:'short'});$('upd').textContent=ok===null?`Saved scores from ${hm(M.at)}${day}`:ok?`Updated ${hm(M.at)}`:`Can't reach the live feed. Scores are from ${hm(M.at)}${day}`}
+const DET=$('det');
+function draw(){controls();chart();bowlers()}
+function all(){board();draw();firsts();glossary();stamp()}
+let busy=false,timer;
+async function pull(){
+  if(busy)return;busy=true;clearTimeout(timer);
+  let m=null;try{const r=await fetch(URL_+'&_='+Date.now(),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;m=normalise(await r.json())}catch(e){}
+  if(m){M=m;ok=true;all()}else{ok=false;stamp()}
+  busy=false;timer=setTimeout(()=>{if(!document.hidden)pull()},M.state==='in'?30000:300000);
+}
+window.__test=(m,o)=>{M=m;ok=true;userInn=null;pick=null;Object.assign(BASE,o||{});all()};
+$('ref').onclick=pull;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-M.at>25000)pull()});
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;draw()}});
+all();if(document.fonts)document.fonts.ready.then(()=>draw());
+if(!/nolive/.test(location.hash))pull();
+}
+</script>
+</body>
+</html>
